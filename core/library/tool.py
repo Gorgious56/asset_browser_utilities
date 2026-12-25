@@ -112,7 +112,8 @@ def append_asset(
     blend_data_name = get_blend_data_name_from_directory(directory)
     # https://blender.stackexchange.com/a/33998/86891
     library = getattr(bpy.data, blend_data_name)
-    existing = None if link else library.get(asset_name)
+    # Only a local one can be in the way, a linked one of the same name lives in its own namespace
+    existing = None if link else library.get((asset_name, None))
     if existing is not None:
         if on_conflict is NameConflict.KEEP_EXISTING:
             return
@@ -133,7 +134,7 @@ def append_asset(
         bpy.data.batch_remove([existing])
     if blend_data_name == "objects" and asset.name not in bpy.context.scene.collection.all_objects:
         bpy.context.scene.collection.objects.link(asset)
-    elif blend_data_name == "collections" and asset.name not in bpy.context.scene.collection.children:
+    elif blend_data_name == "collections" and asset not in bpy.context.scene.collection.children_recursive:
         bpy.context.scene.collection.children.link(asset)
     else:
         asset.use_fake_user = True

@@ -118,17 +118,37 @@ class AssetExportOperatorProperties(PropertyGroup):
                 new_asset.name = asset.name
                 new_asset.directory = get_directory_name(asset)
                 new_asset.uuid = ensure_asset_uuid(asset)
+        if not self.overwrite:
+            self.discard_assets_already_in_their_target()
+
+    def discard_assets_already_in_their_target(self):
+        """Neither export them nor link them back: the local asset would be replaced by the one of the target."""
+        for i in range(len(self.file_exports) - 1, -1, -1):
+            file_export = self.file_exports[i]
+            if not Path(file_export.filepath).exists():
+                continue
+            with bpy.data.libraries.load(file_export.filepath) as (target_content, _):
+                for j in range(len(file_export.assets) - 1, -1, -1):
+                    asset = file_export.assets[j]
+                    if asset.name in getattr(target_content, get_blend_data_name_from_directory(asset.directory)):
+                        Logger.display(f"Did not export '{asset.name}', already in '{file_export.filepath}'")
+                        file_export.assets.remove(j)
+            if not file_export.assets:
+                self.file_exports.remove(i)
 
     def run_in_file(self, attributes=None):
         file_export = self.file_exports[int(attributes["thread_index"])]
-        if Path(file_export.filepath).exists():
+        target_exists = Path(file_export.filepath).exists()
+        if target_exists:
             open_file_if_different_from_current(file_export.filepath)
+        # A new target starts on the startup file: nothing in it is worth keeping over an exported asset
+        replace = self.overwrite or not target_exists
         for asset_dummy in file_export.assets:
             asset = append_asset(
                 self.source_filepath,
                 asset_dummy.directory,
                 asset_dummy.name,
-                on_conflict=NameConflict.REPLACE if self.overwrite else NameConflict.KEEP_EXISTING,
+                on_conflict=NameConflict.REPLACE if replace else NameConflict.KEEP_EXISTING,
             )
             if asset is None:
                 Logger.display(f"Did not export '{asset_dummy.name}' to '{file_export.filepath}'")
@@ -162,6 +182,9 @@ class ABU_OT_asset_export(Operator, BatchFolderOperator):
     def execute(self, context):
         self.write_filepath_to_cache()
         self.init_after_invoke_but_before_execute()
+        if not get_current_operator_properties().file_exports:
+            self.report({"INFO"}, "Nothing to export: the assets are already in their target files")
+            return {"CANCELLED"}
         bpy.ops.wm.save_userpref()
         self.run_in_threads(context)
         context.window_manager.event_timer_add(time_step=0.1, window=context.window)

@@ -45,7 +45,8 @@ class AssetUpdateOperatorProperties(PropertyGroup, BaseOperatorProps):
                     Logger.display(
                         f"Updating root asset {repr(asset_in_file)} with {other_asset_dummy.filepath}/{other_asset_dummy.directory}/{other_asset_dummy.name}"
                     )
-                    replace_with_asset_dummy(other_asset_dummy, asset_in_file, purge=True)
+                    if not replace_with_asset_dummy(other_asset_dummy, asset_in_file, purge=True):
+                        continue
                     asset_in_file_dummy.name = other_asset_dummy.name
                     if get_current_operator_properties().link_back:
                         self.save_file()
