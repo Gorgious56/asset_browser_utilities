@@ -6,7 +6,7 @@ from bpy.props import StringProperty, BoolProperty, IntProperty, FloatProperty, 
 from bpy.types import Operator
 
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
+from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES, LibraryExportSettings
 from asset_browser_utilities.core.log.logger import Logger
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, StringProperty
@@ -107,7 +107,7 @@ class ABU_OT_ModelConvert(Operator, BatchFolderOperator):
     bl_idname = "abu.model_convert"
     bl_label = "Batch Convert Files"
 
-    ui_library = (LibraryType.FolderExternal.value, LibraryType.UserLibrary.value, LibraryType.FileExternal.value)
+    ui_library = EXTERNAL_LIBRARY_TYPES
     operator_settings: PointerProperty(type=ModelConvertOperatorProperties)
 
     def invoke(self, context, event):

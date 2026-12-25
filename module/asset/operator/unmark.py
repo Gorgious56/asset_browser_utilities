@@ -4,6 +4,7 @@ from bpy.props import PointerProperty
 from bpy.types import Operator, PropertyGroup
 
 from asset_browser_utilities.core.log.logger import Logger
+from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 
@@ -17,6 +18,7 @@ class AssetUnmarkOperatorProperties(PropertyGroup, BaseOperatorProps):
 
 
 class ABU_OT_asset_unmark(Operator, BatchFolderOperator):
+    ui_library = EXTERNAL_LIBRARY_TYPES
     bl_idname = "abu.asset_unmark"
     bl_label = "Batch Unmark Assets"
     bl_options = {"UNDO"}
