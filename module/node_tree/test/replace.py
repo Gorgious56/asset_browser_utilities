@@ -1,11 +1,13 @@
 import bpy
 
 from asset_browser_utilities.core.test.prop import TestOperator
+from asset_browser_utilities.module.node_tree.operator.replace import NodeTreeReplaceOperatorProperties
 
 
 def test_replacing_gn_tree_A_with_gn_tree_B_in_object_modifier(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=NodeTreeReplaceOperatorProperties,
         filter_assets=False,
     )
 
@@ -30,6 +32,7 @@ def test_replacing_gn_tree_A_with_gn_tree_B_in_object_modifier(filepath):
 def test_replacing_gn_tree_A_with_gn_tree_B_in_gn_tree_C(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=NodeTreeReplaceOperatorProperties,
         filter_assets=False,
     )
 
@@ -49,6 +52,7 @@ def test_replacing_gn_tree_A_with_gn_tree_B_in_gn_tree_C(filepath):
 def test_replacing_ng_a_with_ng_b_in_compositing(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=NodeTreeReplaceOperatorProperties,
         filter_assets=False,
     )
 
@@ -56,18 +60,19 @@ def test_replacing_ng_a_with_ng_b_in_compositing(filepath):
     test_op.op_props.node_tree_new = "NODE_TREE_COMP_FROM"
     test_op.op_props.node_tree_old = "NODE_TREE_COMP_TO"
 
-    comp = bpy.context.scene.node_tree
+    comp = bpy.data.node_groups["Compositing Nodetree"]
     assert next(n for n in comp.nodes if n.type == "GROUP").node_tree.name == test_op.op_props.node_tree_old
 
     test_op.execute()
 
-    comp = bpy.context.scene.node_tree
+    comp = bpy.data.node_groups["Compositing Nodetree"]
     assert next(n for n in comp.nodes if n.type == "GROUP").node_tree.name == test_op.op_props.node_tree_new
 
 
 def test_replacing_ng_a_with_ng_b_in_shader(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=NodeTreeReplaceOperatorProperties,
         filter_assets=False,
     )
 

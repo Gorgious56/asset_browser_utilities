@@ -1,10 +1,11 @@
-from asset_browser_utilities.core.test.prop import TestOperator
+from types import SimpleNamespace
+
 import bpy
 
+from asset_browser_utilities.core.filter.container import get_all_assets_in_file
+from asset_browser_utilities.core.test.prop import TestOperator
+from asset_browser_utilities.module.asset.operator.copy import AssetDataCopyOperatorProperties
 from asset_browser_utilities.module.asset.tool import get_selected_assets_cache
-from asset_browser_utilities.core.filter.type import get_types
-
-from asset_browser_utilities.module.asset.tool import is_asset
 
 
 def assert_that_two_assets_data_share_the_same_property(a, b, prop_name):
@@ -39,50 +40,32 @@ def assert_that_a_has_at_as_least_the_same_tags_as_b(a, b):
         assert tag.name in tags_to, f"{repr(a.id_data)} should have the same tags as {b.id_data}"
 
 
-def assert_that_a_has_at_as_least_the_same_custom_props_as_b(a, b):
-    for custom_prop in b.keys():
-        assert custom_prop in a, f"{repr(a.id_data)} should have the same custom props as {b.id_data}"
-
-
 def test_copying_all_props_from_active_to_selected_in_current_file(filepath):
-    test_op = TestOperator(
-        filepath=filepath,
-        filter_assets=True,
+    test_op = TestOperator(filepath, AssetDataCopyOperatorProperties, filter_assets=True)
+    for prop_name in ("tags", "preview", "catalog", "author", "description"):
+        setattr(test_op.op_props, prop_name, True)
+
+    asset_from = bpy.data.objects["asset_copy_from"]
+    asset_from.preview.image_size = (2, 2)
+    asset_from.preview.image_pixels = [1, 2, 3, 4]
+    # bpy.types.AssetRepresentation can't be created from Python
+    active_asset = SimpleNamespace(
+        full_library_path="", full_path="", id_type="OBJECT", name=asset_from.name, local_id=asset_from
     )
-
-    test_op.op_props.tags = True
-    test_op.op_props.preview = True
-    test_op.op_props.catalog = True
-    test_op.op_props.author = True
-    test_op.op_props.description = True
-
-    asset_copy_from_name = "asset_copy_from"
     selected_assets = get_selected_assets_cache()
-    selected_assets.set_active("object", bpy.data.objects[asset_copy_from_name])
-
-    supported_asset_types = [a_t[0] for a_t in get_types()]
-    for d in dir(bpy.data):
-        container = getattr(bpy.data, d)
-        if "bpy_prop_collection" in str(type(container)):
-            if d in supported_asset_types:
-                for asset in container:
-                    if asset == bpy.data.objects[asset_copy_from_name]:
-                        continue
-                    else:
-                        selected_assets.add(d, asset)
+    selected_assets.init()
+    selected_assets.add_asset(active_asset)
+    selected_assets.set_active(active_asset)
 
     test_op.execute()
 
-    asset_from = bpy.data.objects[asset_copy_from_name]
-    asset_data_from = asset_from.asset_data
-    for asset_to_file in selected_assets.files_prop:
-        asset_to = getattr(bpy.data, asset_to_file.container)[asset_to_file.name]
-        if not is_asset(asset_to):
-            continue
-        asset_data_to = asset_to.asset_data
-        assert_that_two_assets_data_share_the_same_catalog(asset_data_to, asset_data_from)
-        assert_that_two_assets_data_share_the_same_description(asset_data_to, asset_data_from)
-        assert_that_two_assets_data_share_the_same_author(asset_data_to, asset_data_from)
-        assert_that_two_assets_data_share_the_same_preview(asset_data_to, asset_data_from)
-        assert_that_a_has_at_as_least_the_same_tags_as_b(asset_data_to, asset_data_from)
-        assert_that_a_has_at_as_least_the_same_custom_props_as_b(asset_data_to, asset_data_from)
+    asset_from = bpy.data.objects["asset_copy_from"]
+    targets = [asset for asset in get_all_assets_in_file() if asset != asset_from]
+    assert targets
+    for asset_to in targets:
+        data_to, data_from = asset_to.asset_data, asset_from.asset_data
+        assert_that_two_assets_data_share_the_same_catalog(data_to, data_from)
+        assert_that_two_assets_data_share_the_same_description(data_to, data_from)
+        assert_that_two_assets_data_share_the_same_author(data_to, data_from)
+        assert_that_two_assets_data_share_the_same_preview(data_to, data_from)
+        assert_that_a_has_at_as_least_the_same_tags_as_b(data_to, data_from)

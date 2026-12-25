@@ -1,83 +1,38 @@
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.test.tool import assert_that_id_is_an_asset, assert_that_id_is_not_an_asset
 import bpy
 
 from asset_browser_utilities.core.filter.type import get_object_types, get_types
+from asset_browser_utilities.core.test.prop import TestOperator
+from asset_browser_utilities.module.asset.operator.mark import AssetMarkOperatorProperties
+from asset_browser_utilities.module.asset.test.tool import all_ids
 
-from asset_browser_utilities.module.asset.tool import all_assets_container_and_name
+
+def mark_and_get_new_assets(filepath, **filters):
+    test_op = TestOperator(filepath, AssetMarkOperatorProperties, **filters)
+    assets_before = {_id for _id in all_ids() if _id.asset_data}
+    test_op.op_props.generate_previews = False
+    test_op.execute()
+    return {_id for _id in all_ids() if _id.asset_data} - assets_before, assets_before
 
 
 def test_marking_all_assets_in_current_file(filepath):
-    test_op = TestOperator(
-        filepath=filepath,
-        filter_assets=False,
-    )
+    new_assets, assets_before = mark_and_get_new_assets(filepath)
 
-    test_op.op_props.generate_previews = False
-
-    test_op.execute()
-
-    supported_asset_types = [a_t[0] for a_t in get_types()]
-    for d in dir(bpy.data):
-        container = getattr(bpy.data, d)
-        if "bpy_prop_collection" in str(type(container)):
-            if d in supported_asset_types:
-                for asset in container:
-                    assert_that_id_is_an_asset(asset)
-            else:
-                for asset in container:
-                    assert_that_id_is_not_an_asset(asset)
+    supported_ids = {_id for a_t in get_types() for _id in getattr(bpy.data, a_t[0])}
+    assert new_assets == supported_ids - assets_before
 
 
 def test_marking_different_asset_types_in_current_file(filepath):
-    for asset_type_tuple in get_types():
-        asset_type = asset_type_tuple[0]
-        test_op = TestOperator(
-            filepath=filepath,
-            filter_assets=False,
-            filter_types={asset_type},
-            filter_object_types=False,
-        )
-        assets_start = all_assets_container_and_name()
+    for asset_type, *_ in get_types():
+        new_assets, assets_before = mark_and_get_new_assets(filepath, filter_types={asset_type})
 
-        test_op.op_props.generate_previews = False
-
-        test_op.execute()
-
-        for d in dir(bpy.data):
-            container = getattr(bpy.data, d)
-            if "bpy_prop_collection" in str(type(container)):
-                if d == asset_type:
-                    for asset in container:
-                        if (d, asset.name) in assets_start:
-                            continue
-                        assert_that_id_is_an_asset(asset)
-                else:
-                    for asset in container:
-                        if (d, asset.name) in assets_start:
-                            continue
-                        assert_that_id_is_not_an_asset(asset)
+        assert new_assets == set(getattr(bpy.data, asset_type)) - assets_before, asset_type
 
 
 def test_marking_different_object_types_in_current_file(filepath):
-    for object_type_tuple in get_object_types():
-        object_type = object_type_tuple[0]
-        test_op = TestOperator(
-            filepath=filepath,
-            filter_assets=False,
-            filter_types={"objects"},
-            filter_object_types={object_type},
+    for object_type, *_ in get_object_types():
+        new_assets, assets_before = mark_and_get_new_assets(
+            filepath, filter_types={"objects"}, filter_object_types={object_type}
         )
-        assets_start = all_assets_container_and_name()
 
-        test_op.op_props.generate_previews = False
-
-        test_op.execute()
-
-        for obj in bpy.data.objects:
-            if ("objects", obj.name) in assets_start:
-                continue
-            elif obj.type == object_type:
-                assert_that_id_is_an_asset(obj)
-            else:
-                assert_that_id_is_not_an_asset(obj)
+        expected = {obj for obj in bpy.data.objects if obj.type == object_type}
+        assert new_assets == expected - assets_before, object_type
