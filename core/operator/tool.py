@@ -41,13 +41,11 @@ class BaseOperatorProps:
     def run_in_file(self, attributes=None):
         assets = self.get_assets()
         should_save = False
-        if not assets:
-            return
         for asset in assets:
             result = self.run_on_asset(asset)
             if result is None or bool(result):
                 should_save = True
-        return should_save
+        return should_save  # False when nothing matches: None would mean "save"
 
 
 def update_preset(self, context):
@@ -92,7 +90,7 @@ class BatchFolderOperator(ImportHelper):
     def _invoke(
         self,
         context,
-        remove_backup=True,
+        allow_remove_backup=True,
         filter_assets=False,
         filter_type=True,
         filter_selection=True,
@@ -105,7 +103,7 @@ class BatchFolderOperator(ImportHelper):
         self.filter_selection = filter_selection
         self.filter_name = filter_name
 
-        library_settings = self.init_library_settings(remove_backup)
+        library_settings = self.init_library_settings(allow_remove_backup)
         update_preset(self, context)
         self.update_asset_filter_allow()
         self.init_operator_settings(init_operator_settings_arguments)
@@ -134,9 +132,9 @@ class BatchFolderOperator(ImportHelper):
             else:
                 current_operator_settings.init()
 
-    def init_library_settings(self, remove_backup):
+    def init_library_settings(self, allow_remove_backup):
         library_settings = get_from_cache(LibraryExportSettings)
-        library_settings.init(remove_backup=remove_backup)
+        library_settings.init(remove_backup_allow=allow_remove_backup)
         if self.source != "":
             library_settings.source = self.source
         library_settings.filepath_start = bpy.data.filepath

@@ -43,12 +43,14 @@ class CatalogMoveOperatorProperties(PropertyGroup, BaseOperatorProps):
     def run_in_file(self, attributes=None):
         assets = self.get_assets()
         if not assets:
-            return
+            return False
+        changed = False
         if self.mode in ("Existing", "New", "File name"):
             uuid, name = self.get_catalog_uuid_and_name()
             for asset in assets:
                 if uuid is None or name is None:
                     continue
+                changed |= asset.asset_data.catalog_id != uuid
                 asset.asset_data.catalog_id = uuid
                 Logger.display(f"{repr(asset)} moved to catalog '{name}'")
         else:
@@ -56,8 +58,10 @@ class CatalogMoveOperatorProperties(PropertyGroup, BaseOperatorProps):
                 uuid, name = self.get_catalog_uuid_and_name(asset)
                 if uuid is None or name is None:
                     continue
+                changed |= asset.asset_data.catalog_id != uuid
                 asset.asset_data.catalog_id = uuid
                 Logger.display(f"{repr(asset)} moved to catalog '{name}'")
+        return changed
 
     def get_catalog_uuid_and_name(self, asset=None):
         uuid, name = None, None

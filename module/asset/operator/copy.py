@@ -33,8 +33,8 @@ class AssetDataCopyOperatorProperties(PropertyGroup, BaseOperatorProps):
 
     def run_in_file(self, attributes=None):
         if not get_from_cache(SelectedAssetRepresentations).active_asset.is_local:
-            return
-        super().run_in_file(attributes)
+            return False
+        return super().run_in_file(attributes)
 
     def run_on_asset(self, asset):
         active_asset_representation = get_from_cache(SelectedAssetRepresentations).active_asset
