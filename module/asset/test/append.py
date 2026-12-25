@@ -26,7 +26,7 @@ def _export(filepath, overwrite):
         asset.name = name
         asset.directory = "material"
 
-    test_op.op_props.run_in_file({"thread_index": 0})
+    test_op.op_props.run_in_file({"file_index": 0})
 
     bpy.ops.wm.open_mainfile(filepath=str(folder / "target.blend"))
     return target_users[0]

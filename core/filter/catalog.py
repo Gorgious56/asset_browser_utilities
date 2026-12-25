@@ -17,7 +17,10 @@ class FilterCatalog(PropertyGroup):
     from_current_file: BoolProperty(default=False)
     catalog_from_definition: EnumProperty(items=CatalogsHelper.get_catalogs, name="Catalog", update=update_uuid)
     catalog_from_current_file: EnumProperty(
-        items=CatalogsHelper.get_catalogs_from_assets_in_current_file, name="Catalog", update=update_uuid
+        items=CatalogsHelper.get_catalogs_from_assets_in_current_file,
+        name="Catalog",
+        update=update_uuid,
+        options={"SKIP_SAVE"},  # Means nothing in another file
     )
     catalog_uuid: StringProperty()
     catalog_filepath: StringProperty(name="Path")

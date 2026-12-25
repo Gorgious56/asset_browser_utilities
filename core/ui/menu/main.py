@@ -2,7 +2,7 @@ import bpy
 from bpy.types import Menu
 
 from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES, LibraryType
-from asset_browser_utilities.core.cache.tool import get_current_operator_properties
+from asset_browser_utilities.core.process.batch import get_running_batch
 
 from .tool import set_layout_library_file_external, set_layout_library_folder, set_layout_library_user
 
@@ -65,15 +65,15 @@ class ABU_MT_menu(Menu):
 
 
 def menu_draw(self, context):
-    progress_props = context.window_manager.abu_progress
-    factor = progress_props.factor
-    if 0 <= factor < 1:
+    batch = get_running_batch()
+    if batch:
+        done_count, total = batch.queue.done_count, batch.queue.total
         row = self.layout.row()
         row.scale_x = 5
         row.progress(
-            factor=factor,
+            factor=done_count / total,
             type="BAR",
-            text=f"{get_current_operator_properties().__class__.__name__.replace('OperatorProperties', '')} ({progress_props.tasks_current}/{progress_props.tasks_total})",
+            text=f"{batch.name} ({done_count}/{total})",
         )
     else:
         self.layout.menu("ABU_MT_menu")

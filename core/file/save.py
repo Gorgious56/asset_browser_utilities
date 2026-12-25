@@ -63,15 +63,10 @@ def save_file(remove_backup=False, filepath=None):
     if filepath is None:
         filepath = bpy.data.filepath
     had_backup = has_backup(filepath)
-    try:
-        bpy.ops.wm.save_mainfile(compress=get_preferences().save_compress)
-    except RuntimeError as e:
-        print(e)
-        print(f"Skipping file {filepath}. Please make sure linked libraries are valid in this file.")
-    else:
-        # Only the backup made by this save: an older one belongs to the user
-        if remove_backup and not had_backup:
-            remove_backup_file_if_it_exists(filepath)
+    bpy.ops.wm.save_mainfile(compress=get_preferences().save_compress)
+    # Only the backup made by this save: an older one belongs to the user
+    if remove_backup and not had_backup:
+        remove_backup_file_if_it_exists(filepath)
 
 
 def save_file_as(filepath: str, remove_backup=False):

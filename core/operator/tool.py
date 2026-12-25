@@ -1,4 +1,3 @@
-import queue
 import webbrowser
 from pathlib import Path
 
@@ -14,12 +13,10 @@ from asset_browser_utilities.core.cache.tool import get_current_operator_propert
 from asset_browser_utilities.core.filter.main import AssetFilterSettings
 from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
 from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.console.builder import CommandBuilder
-from asset_browser_utilities.core.console import command_execute_on_blend_file
-from asset_browser_utilities.core.threading.tool import ThreadManager
+from asset_browser_utilities.core.process.batch import get_running_batch, start_batch
 
 from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
+from asset_browser_utilities.module.catalog.prop import CatalogExportSettings
 
 
 class ABU_OT_open_url(bpy.types.Operator):
@@ -85,7 +82,8 @@ class BatchFolderOperator(ImportHelper):
     # https://docs.blender.org/api/current/bpy.types.OperatorFileListElement.html
     files: CollectionProperty(type=OperatorFileListElement, options={"HIDDEN", "SKIP_SAVE"})
     directory: StringProperty()
-    file_for_command = __file__
+    open_files = True  # Each process starts on its file. Otherwise, on the startup file
+    no_file_message = "No file to process: check the folder and the filters"
 
     def _invoke(
         self,
@@ -146,31 +144,61 @@ class BatchFolderOperator(ImportHelper):
         selected_assets_prop.add_assets(context.selected_assets)
         selected_assets_prop.set_active(context.asset)
 
-    def on_finish(self):
-        return
-
-    def modal(self, context, event):
-        [a.tag_redraw() for a in context.screen.areas]
-        if context.window_manager.abu_progress.factor >= 1:
-            self.on_finish()
-            return {"FINISHED"}
-        return {"PASS_THROUGH"}
-
     def execute(self, context):
         self.write_filepath_to_cache()
-        bpy.ops.wm.save_userpref()
-        if get_from_cache(LibraryExportSettings).source == LibraryType.FileCurrent.value:
+        missing_choice = self.get_missing_choice()
+        if missing_choice:
+            self.report({"ERROR"}, f"Choose {missing_choice} first")
+            return {"CANCELLED"}
+        if self.runs_in_current_file():
             get_current_operator_properties().run_in_file()
-        else:
-            self.run_in_threads(context)
-        context.window_manager.event_timer_add(time_step=0.1, window=context.window)
+            return {"FINISHED"}
+        return self.process_files(context)
+
+    def runs_in_current_file(self):
+        return get_from_cache(LibraryExportSettings).source == LibraryType.FileCurrent.value
+
+    def get_missing_choice(self):
+        """What the user still has to choose, or None. A list left blank would become its first item in the batch."""
+        return None
+
+    def process_files(self, context):
+        if get_running_batch():
+            self.report({"ERROR"}, "Wait for the end of the batch that is running")
+            return {"CANCELLED"}
+        files = self.get_files_to_process()
+        if not files:
+            self.report({"WARNING"}, self.no_file_message)
+            return {"CANCELLED"}
+        name = get_current_operator_properties().__class__.__name__.replace("OperatorProperties", "")
+        self._batch = start_batch(name, files, open_files=self.open_files)
+        # The batch goes on by itself: the timer only wakes up this operator, which reports the result
+        self._timer = context.window_manager.event_timer_add(time_step=0.1, window=context.window)
         context.window_manager.modal_handler_add(self)
         return {"RUNNING_MODAL"}
+
+    def modal(self, context, event):
+        queue = self._batch.queue
+        if not queue.is_finished:
+            return {"PASS_THROUGH"}
+        self.cancel(context)
+        self.report({"ERROR"} if queue.failed else {"INFO"}, self._batch.summary)
+        self.on_finish(queue.succeeded)
+        return {"FINISHED"}
+
+    def cancel(self, context):
+        """Called by Blender when another file is opened."""
+        context.window_manager.event_timer_remove(self._timer)
+
+    def on_finish(self, succeeded_files):
+        return
 
     def write_filepath_to_cache(self):
         library_settings = get_from_cache(LibraryExportSettings)
         library_settings.folder = self.directory
         library_settings.files = [self.directory + f.name for f in self.files]
+        if self.directory:
+            get_from_cache(CatalogExportSettings).path = self.directory
 
     def draw(self, context):
         layout = self.layout
@@ -200,30 +228,5 @@ class BatchFolderOperator(ImportHelper):
                     files.remove(file)
         return files
 
-    def thread_manager_callback(self, context):
-        context.window_manager.abu_progress.update_for_task_finished()
-
-    def run_in_threads(self, context):
-        files = get_from_cache(LibraryExportSettings).get_files(self.file_extension)
-        files = self.filter_files(files)
-        file_queue = queue.Queue(maxsize=len(files))
-        for file in files:
-            file_queue.put(file)
-
-        def run(index=-1):
-            file = str(file_queue.get())
-            caller = CommandBuilder(
-                script_filepath=command_execute_on_blend_file.__file__,
-                blend_filepath=file if file.endswith(".blend") else "",
-            )
-            caller.add_arg_value("thread_index", index)
-            caller.add_arg_value("filepath", file)
-            caller.call()
-
-        ThreadManager.init(
-            run,
-            file_queue.qsize(),
-            callback=lambda context=context: self.thread_manager_callback(context),
-        )
-        ThreadManager.run(wait_for_execution=False)
-        context.window_manager.abu_progress.init(tasks_total=len(files))
+    def get_files_to_process(self):
+        return self.filter_files(get_from_cache(LibraryExportSettings).get_files(self.file_extension))

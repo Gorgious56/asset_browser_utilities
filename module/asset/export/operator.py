@@ -4,7 +4,7 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, PointerProperty, BoolProperty, CollectionProperty, StringProperty
 
-from asset_browser_utilities.core.cache.tool import get_current_operator_properties, get_from_cache
+from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.file.save import (
     sanitize_filepath,
     save_file_as,
@@ -146,7 +146,7 @@ class AssetExportOperatorProperties(PropertyGroup):
             return {name: list(getattr(content, name)) for name in containers}
 
     def run_in_file(self, attributes=None):
-        file_export = self.file_exports[int(attributes["thread_index"])]
+        file_export = self.file_exports[int(attributes["file_index"])]
         target_exists = Path(file_export.filepath).exists()
         if target_exists:
             open_file_if_different_from_current(file_export.filepath)
@@ -176,38 +176,30 @@ class ABU_OT_asset_export(Operator, BatchFolderOperator):
     bl_label = "Export Assets"
     bl_description: str = "Export Assets To External File(s)"
     filepath:StringProperty()
+    open_files = False  # The files are the targets, which may not exist yet
+    no_file_message = "Nothing to export: no asset matches, or they are already in their target files"
 
     operator_settings: PointerProperty(type=AssetExportOperatorProperties)
 
     def invoke(self, context, event):
         return self._invoke(context, filter_assets=True, enforce_filebrowser=True)
 
-    def init_after_invoke_but_before_execute(self):
-        op_props = get_current_operator_properties()
+    def runs_in_current_file(self):
+        return False
+
+    def get_files_to_process(self):
+        op_props = get_from_cache(AssetExportOperatorProperties)
         op_props.export_filepath = self.filepath
         op_props.export_root_folder = str(get_folder_from_path(self.filepath))
         op_props.init_before_exec()
+        return [file_export.filepath for file_export in op_props.file_exports]
 
-    def execute(self, context):
-        self.write_filepath_to_cache()
-        self.init_after_invoke_but_before_execute()
-        if not get_current_operator_properties().file_exports:
-            self.report({"INFO"}, "Nothing to export: the assets are already in their target files")
-            return {"CANCELLED"}
-        bpy.ops.wm.save_userpref()
-        self.run_in_threads(context)
-        context.window_manager.event_timer_add(time_step=0.1, window=context.window)
-        context.window_manager.modal_handler_add(self)
-        return {"RUNNING_MODAL"}
-
-    def filter_files(self, files):
-        files = super().filter_files(files)
-        return [None] * len(get_current_operator_properties().file_exports)
-
-    def on_finish(self):
-        op_props = get_current_operator_properties()
+    def on_finish(self, succeeded_files):
+        op_props = get_from_cache(AssetExportOperatorProperties)
         if op_props.link_back:
             for file_export in op_props.file_exports:
+                if file_export.filepath not in succeeded_files:
+                    continue  # The local assets are the only ones
                 for asset in file_export.assets:
                     blend_data_name = get_blend_data_name_from_directory(asset.directory)
                     replace_asset_with_linked_one(
