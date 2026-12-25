@@ -1,13 +1,13 @@
 import bpy
 
 from bpy.types import Operator, PropertyGroup
-from bpy.props import PointerProperty, EnumProperty
+from bpy.props import PointerProperty, EnumProperty, StringProperty
 
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.node_tree.tool import get_all_node_trees_for_an_enum_selector
+from asset_browser_utilities.module.node_tree.tool import search_node_tree_names
 
 
 class NodeTreeReplaceOperatorProperties(PropertyGroup, BaseOperatorProps):
@@ -21,8 +21,9 @@ class NodeTreeReplaceOperatorProperties(PropertyGroup, BaseOperatorProps):
         ),
         default="SHADER",
     )
-    node_tree_old: EnumProperty(name="Replace", items=get_all_node_trees_for_an_enum_selector)
-    node_tree_new: EnumProperty(name="With", items=get_all_node_trees_for_an_enum_selector)
+    # Names, not enums: enums are stored as a position in a list that differs from one file to another
+    node_tree_old: StringProperty(name="Replace", search=search_node_tree_names)
+    node_tree_new: StringProperty(name="With", search=search_node_tree_names)
 
     def draw(self, layout, context=None):
         box = layout.box()
@@ -31,10 +32,15 @@ class NodeTreeReplaceOperatorProperties(PropertyGroup, BaseOperatorProps):
         box.prop(self, "node_tree_new")
 
     def run_in_file(self, attributes=None):
-        node_tree_old = bpy.data.node_groups[self.node_tree_old]
-        node_tree_new = bpy.data.node_groups[self.node_tree_new]
+        node_tree_old = bpy.data.node_groups.get(self.node_tree_old)
+        node_tree_new = bpy.data.node_groups.get(self.node_tree_new)
+        node_trees = (node_tree_old, node_tree_new)
+        if node_tree_old == node_tree_new or any(t is None or t.type != self.tree_type for t in node_trees):
+            Logger.display(f"Nothing to replace: '{self.node_tree_old}' with '{self.node_tree_new}'")
+            return False
         node_tree_old.user_remap(node_tree_new)
         Logger.display(f"Replaced {repr(node_tree_old)} with {repr(node_tree_new)}")
+        return True
 
 
 class ABU_OT_node_tree_replace(Operator, BatchFolderOperator):

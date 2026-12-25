@@ -2,14 +2,15 @@ import re
 
 import bpy
 from bpy.types import Operator, PropertyGroup
-from bpy.props import PointerProperty, EnumProperty, BoolProperty
+from bpy.props import PointerProperty, EnumProperty, BoolProperty, StringProperty
 
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 from asset_browser_utilities.module.node_tree.tool import (
     get_all_node_trees_by_type,
-    get_all_node_trees_for_an_enum_selector,
+    get_node_tree_names_with_duplicates,
+    search_node_tree_names,
 )
 
 
@@ -28,7 +29,8 @@ class NodeTreeMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
         default="SHADER",
     )
     execute_all: BoolProperty(name="Merge all duplicate node trees", default=False)
-    node_tree_name: EnumProperty(name="Base Node Tree", items=get_all_node_trees_for_an_enum_selector)
+    # A name, not an enum: enums are stored as a position in a list that differs from one file to another
+    node_tree_name: StringProperty(name="Base Node Tree", search=search_node_tree_names)
 
     def draw(self, layout, context=None):
         box = layout.box()
@@ -42,12 +44,15 @@ class NodeTreeMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
     def run_in_file(self, attributes=None):
         if self.execute_all:
             node_trees_to_keep = [
-                bpy.data.node_groups.get(mat_name[0])
-                for mat_name in get_all_node_trees_for_an_enum_selector(self, None)
+                bpy.data.node_groups[name] for name in get_node_tree_names_with_duplicates(self.tree_type)
             ]
         else:
-            node_trees_to_keep = [bpy.data.node_groups.get(self.node_tree_name)]
+            node_tree = bpy.data.node_groups.get(self.node_tree_name)
+            node_trees_to_keep = [node_tree] if node_tree is not None and node_tree.type == self.tree_type else []
+            if not node_trees_to_keep:
+                Logger.display(f"No node tree named '{self.node_tree_name}' in this file")
         node_trees_to_name = [m.name for m in node_trees_to_keep]
+        changed = False
 
         if self.mode == "Trailing Numbers":
             for node_tree_to_keep in node_trees_to_keep:
@@ -62,6 +67,8 @@ class NodeTreeMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
                 for node_tree_to_override in node_trees_to_override:
                     node_tree_to_override.user_remap(node_tree_to_keep)
                     Logger.display(f"Replaced {repr(node_tree_to_override)} with {repr(node_tree_to_keep)}")
+                    changed = True
+        return changed
 
 
 class ABU_OT_node_tree_merge(Operator, BatchFolderOperator):
