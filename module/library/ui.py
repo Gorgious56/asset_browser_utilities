@@ -6,8 +6,8 @@ def draw(self, context):
 
 
 def register():
-    bpy.types.USERPREF_PT_file_paths_asset_libraries.prepend(draw)
+    bpy.types.USERPREF_PT_assets.prepend(draw)
 
 
 def unregister():
-    bpy.types.USERPREF_PT_file_paths_asset_libraries.remove(draw)
+    bpy.types.USERPREF_PT_assets.remove(draw)
