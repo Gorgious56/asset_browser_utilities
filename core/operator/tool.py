@@ -34,6 +34,9 @@ class BaseOperatorProps:
     def get_assets(self):
         return get_from_cache(AssetFilterSettings).get_objects_that_satisfy_filters()
 
+    def prepare(self, files):
+        """Called once, before the processes start: for what they would otherwise write concurrently."""
+
     def run_in_file(self, attributes=None):
         assets = self.get_assets()
         should_save = False
@@ -69,7 +72,7 @@ def update_preset(self, context):
 class BatchFolderOperator(ImportHelper):
     bl_options: set[str] = {"UNDO"}
     ui_library = LibraryType.All
-    file_extension = "blend"
+    file_extensions = ("blend",)
     filter_glob: StringProperty(
         default="",
         options={"HIDDEN"},
@@ -109,7 +112,9 @@ class BatchFolderOperator(ImportHelper):
 
         if library_settings.source in (LibraryType.FolderExternal.value, LibraryType.FileExternal.value):
             self.filter_glob = (
-                ("*." + self.file_extension) if library_settings.source == LibraryType.FileExternal.value else ""
+                ";".join(f"*.{extension}" for extension in self.file_extensions)
+                if library_settings.source == LibraryType.FileExternal.value
+                else ""
             )
             context.window_manager.fileselect_add(self)
             return {"RUNNING_MODAL"}
@@ -170,6 +175,10 @@ class BatchFolderOperator(ImportHelper):
         if not files:
             self.report({"WARNING"}, self.no_file_message)
             return {"CANCELLED"}
+        return self.process_selected_files(context, files)
+
+    def process_selected_files(self, context, files):
+        get_current_operator_properties().prepare(files)
         name = get_current_operator_properties().__class__.__name__.replace("OperatorProperties", "")
         self._batch = start_batch(name, files, open_files=self.open_files)
         # The batch goes on by itself: the timer only wakes up this operator, which reports the result
@@ -231,4 +240,4 @@ class BatchFolderOperator(ImportHelper):
         return files
 
     def get_files_to_process(self):
-        return self.filter_files(get_from_cache(LibraryExportSettings).get_files(self.file_extension))
+        return self.filter_files(get_from_cache(LibraryExportSettings).get_files(self.file_extensions))

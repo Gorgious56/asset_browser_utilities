@@ -23,7 +23,7 @@ from asset_browser_utilities.core.library.tool import (
     NameConflict,
 )
 from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
+from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 from asset_browser_utilities.module.library.tool import ensure_asset_uuid
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper
@@ -37,7 +37,7 @@ class AssetExportPropertyGroup(PropertyGroup):
     assets: CollectionProperty(type=AssetDummy)
 
 
-class AssetExportOperatorProperties(PropertyGroup):
+class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
     individual_files: BoolProperty(
         name="Place Assets in Individual Files",
         description="If this is ON, each asset will be exported to an individual file in the target directory.\
