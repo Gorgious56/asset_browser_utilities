@@ -24,7 +24,7 @@ def get_selected_assets_cache():
     return get_from_cache(SelectedAssetRepresentations)
 
 
-def get_selected_linked_objects_in_outliner(context=None):
+def get_selected_linked_libraries_in_outliner(context=None):
     context = context or bpy.context
     selected_assets = set(context.selected_ids)
     selected_assets.update(context.selected_objects)
@@ -32,4 +32,4 @@ def get_selected_linked_objects_in_outliner(context=None):
         if hasattr(selected_id, "type") and selected_id.type == "EMPTY" and selected_id.instance_type:
             selected_id = selected_id.instance_collection
         if selected_id and selected_id.library:
-            yield selected_id.library.filepath
+            yield selected_id.library
