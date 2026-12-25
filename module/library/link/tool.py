@@ -26,15 +26,14 @@ def replace_asset_with_linked_one(asset_to_discard, filepath, directory, name, c
 
 
 def replace_with_asset_dummy(asset_dummy, asset_to_discard, purge=False):
-    append_asset(asset_dummy.filepath, asset_dummy.directory, asset_dummy.name, overwrite=True)
-    try:
-        asset_to_discard.name
-    except ReferenceError:
-        pass
-    else:
-        bpy.data.batch_remove([asset_to_discard])
+    new_asset = append_asset(
+        asset_dummy.filepath, asset_dummy.directory, asset_dummy.name, replaces=asset_to_discard
+    )
+    if new_asset is None:
+        return False
     if purge:
         bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    return True
 
 
 def link_from_asset_dummy(asset_dummy, asset_to_discard, purge=False):
