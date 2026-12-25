@@ -7,6 +7,7 @@ import bpy
 
 from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
+from asset_browser_utilities.core.operator.tool import BatchFolderOperator
 from asset_browser_utilities.core.process.batch import get_running_batch
 from asset_browser_utilities.core.test.prop import TestOperator
 from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
@@ -29,3 +30,7 @@ def test_a_run_without_any_file_stops_at_once(filepath):
 
     assert result == {"CANCELLED"}
     assert get_running_batch() is None
+
+
+def test_closing_the_dialog_before_any_run_raises_no_error(filepath):
+    BatchFolderOperator().cancel(bpy.context)

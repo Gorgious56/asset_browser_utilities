@@ -83,6 +83,7 @@ class BatchFolderOperator(ImportHelper):
     files: CollectionProperty(type=OperatorFileListElement, options={"HIDDEN", "SKIP_SAVE"})
     directory: StringProperty()
     open_files = True  # Each process starts on its file. Otherwise, on the startup file
+    _timer = None  # Only while a batch runs
     no_file_message = "No file to process: check the folder and the filters"
 
     def _invoke(
@@ -187,8 +188,10 @@ class BatchFolderOperator(ImportHelper):
         return {"FINISHED"}
 
     def cancel(self, context):
-        """Called by Blender when another file is opened."""
-        context.window_manager.event_timer_remove(self._timer)
+        """Called by Blender when the dialog is closed, or when another file is opened during a batch."""
+        if self._timer:
+            context.window_manager.event_timer_remove(self._timer)
+            self._timer = None
 
     def on_finish(self, succeeded_files):
         return
