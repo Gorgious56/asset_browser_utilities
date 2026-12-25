@@ -3,9 +3,8 @@ from uuid import uuid4
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.module.asset.tool import all_assets
 import bpy
-from asset_browser_utilities.module.catalog.prop import CatalogExportSettings
 from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
+from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings, LibraryType
 from asset_browser_utilities.core.file.path import read_lines_sequentially
 
 

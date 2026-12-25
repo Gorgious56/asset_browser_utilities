@@ -2,6 +2,7 @@
 # Structural cause: fixed at module/asset/export/operator.py::AssetExportOperatorProperties
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import bpy
 
@@ -45,12 +46,16 @@ def test_a_new_target_gets_the_asset_even_if_the_startup_file_has_the_same_name(
     assert round(bpy.data.materials["Wood"].roughness, 2) == 0.9
 
 
-def test_assets_whose_export_failed_are_not_linked_back(filepath):
+def test_only_the_assets_that_were_exported_are_linked_back(filepath):
     target = Path(tempfile.mkdtemp(dir=bpy.app.tempdir)) / "target.blend"
-    op_props = _export_wood(filepath, target)
-    op_props.link_back = True
-
-    ABU_OT_asset_export.on_finish(None, succeeded_files=[])
-
+    _export_wood(filepath, target)
     wood = bpy.data.materials["Wood"]
-    assert wood.library is None and wood.asset_data
+    operator = SimpleNamespace(_link_back=True)
+
+    ABU_OT_asset_export.on_finish(operator, succeeded_files=[])
+    assert wood.asset_data
+
+    bpy.data.libraries.write(str(target), {wood})
+    ABU_OT_asset_export.on_finish(operator, succeeded_files=[str(target)])
+    assert not wood.asset_data
+    assert [library.filepath for library in bpy.data.libraries] == [str(target)]

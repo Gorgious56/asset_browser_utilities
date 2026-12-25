@@ -24,13 +24,15 @@ ordered_classes = None
 
 def init():
     global modules
-    global ordered_classes
 
     modules = get_all_submodules(Path(__file__).parent)
-    ordered_classes = get_ordered_classes_to_register(modules)
 
 
 def register():
+    global ordered_classes
+
+    # Not in init: annotations can still be added between the two
+    ordered_classes = get_ordered_classes_to_register(modules)
     for cls in ordered_classes:
         bpy.utils.register_class(cls)
 

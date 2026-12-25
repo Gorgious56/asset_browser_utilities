@@ -12,6 +12,7 @@ from asset_browser_utilities.core.library.prop import LibraryExportSettings
 from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
 from asset_browser_utilities.core.test.prop import TestOperator
 from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
+from asset_browser_utilities.module.catalog.test.tool import CATALOG_TO_UUID
 from asset_browser_utilities.module.custom_operation.operator.operation_custom import OperationCustomOperatorProperties
 
 
@@ -61,3 +62,15 @@ def test_the_settings_of_a_run_replace_the_ones_of_the_process(filepath):
     assert library_settings.files == ["a.blend", "é.blend"]
     assert filters.filter_types.types == {"objects", "materials"}
     assert filters.filter_name.value == ""
+
+
+def test_a_catalog_filter_reaches_a_process_that_starts_on_another_file(filepath):
+    TestOperator(filepath, AuthorSetOperatorProperties, filter_assets=True)
+    get_from_cache(AssetFilterSettings).filter_catalog.catalog = CATALOG_TO_UUID
+    settings = Path(tempfile.mkdtemp(dir=bpy.app.tempdir)) / "settings.json"
+    save_run_settings(settings)
+
+    bpy.ops.wm.read_homefile(use_empty=True)  # Export does so: no catalog can be listed from there
+    load_run_settings(settings)
+
+    assert get_from_cache(AssetFilterSettings).filter_catalog.catalog_uuid == CATALOG_TO_UUID

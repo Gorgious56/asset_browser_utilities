@@ -26,13 +26,17 @@ SHARED_SETTINGS = (
 
 def save_run_settings(filepath):
     cache = get_cache()
+    cache_settings = {
+        name: property_group_to_dict(getattr(cache, name))
+        for name in (*SHARED_SETTINGS, get_current_operator_attribute())
+    }
+    # The filter only reads catalog_uuid. The list it was chosen from may not exist in the process: Export starts on a
+    # file that is not in the library
+    cache_settings["asset_filter_settings"]["filter_catalog"].pop("catalog_from_definition", None)
     settings = {
         "preferences": {name: getattr(get_preferences(), name) for name in PREFERENCES},
         "asset_libraries": [(library.name, library.path) for library in _get_asset_libraries()],
-        "cache": {
-            name: property_group_to_dict(getattr(cache, name))
-            for name in (*SHARED_SETTINGS, get_current_operator_attribute())
-        },
+        "cache": cache_settings,
     }
     Path(filepath).write_text(json.dumps(settings), encoding="utf-8")
 

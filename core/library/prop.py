@@ -48,6 +48,10 @@ def get_user_libraries(self, context):
     return get_user_libraries.items
 
 
+class CatalogExportSettings(PropertyGroup):
+    path: StringProperty()
+
+
 class LibraryExportSettings(PropertyGroup):
     source: EnumProperty(items=[(l_t.value,) * 3 for l_t in LibraryType])
     library_user_path: EnumProperty(

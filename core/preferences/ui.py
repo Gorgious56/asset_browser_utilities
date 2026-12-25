@@ -20,7 +20,7 @@ class AssetBrowserUtilitiesAddonPreferences(AddonPreferences):
         description="Check this to get some information in the system console",
         default=True,
     )
-    max_threads: IntProperty(default=8, min=1, soft_max=48, name="Maximum number of threads", description="This number of files will be launched concurrently when batch-executing on external files. The optimal number highly depends on the specifics of your machine. Don't set it too high or your computer will freeze.")
+    max_threads: IntProperty(default=8, min=1, soft_max=48, name="Maximum number of processes", description="This number of files will be launched concurrently when batch-executing on external files. The optimal number highly depends on the specifics of your machine. Don't set it too high or your computer will freeze.")
 
     def draw(self, context):
         layout = self.layout

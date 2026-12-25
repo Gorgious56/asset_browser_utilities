@@ -19,6 +19,12 @@ from asset_browser_utilities.module.author.set import AuthorSetOperatorPropertie
 TIMEOUT = 60  # Seconds
 
 
+def _can_start_blender():
+    if not bpy.app.binary_path:
+        print("SKIPPED: the standalone bpy module has no Blender to start")
+    return bool(bpy.app.binary_path)
+
+
 def _wait_for_batch():
     deadline = time.monotonic() + TIMEOUT
     while get_running_batch():
@@ -33,8 +39,8 @@ def _get_authors(filepath):
 
 
 def test_a_batch_processes_every_file_with_the_settings_of_its_start(filepath):
-    if not bpy.app.binary_path:
-        return  # Standalone bpy module: there is no Blender to start
+    if not _can_start_blender():
+        return
     op_props = TestOperator(filepath, AuthorSetOperatorProperties, filter_assets=True).op_props
     folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir)) / "Bibliothèque de Rémi"
     folder.mkdir()
@@ -56,8 +62,8 @@ def test_a_batch_processes_every_file_with_the_settings_of_its_start(filepath):
 
 
 def test_an_error_in_the_script_gives_a_failed_process(filepath):
-    if not bpy.app.binary_path:
-        return  # Standalone bpy module: there is no Blender to start
+    if not _can_start_blender():
+        return
     script = Path(tempfile.mkdtemp(dir=bpy.app.tempdir)) / "fails.py"
     script.write_text("raise RuntimeError('Expected by the test')")
 

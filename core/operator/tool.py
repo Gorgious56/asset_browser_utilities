@@ -11,12 +11,11 @@ from asset_browser_utilities.core.preferences.tool import get_preferences
 from asset_browser_utilities.core.tool import copy_simple_property_group
 from asset_browser_utilities.core.cache.tool import get_current_operator_properties, get_presets, get_from_cache
 from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
+from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings, LibraryType
 from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
 from asset_browser_utilities.core.process.batch import get_running_batch, start_batch
 
 from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
-from asset_browser_utilities.module.catalog.prop import CatalogExportSettings
 
 
 class ABU_OT_open_url(bpy.types.Operator):

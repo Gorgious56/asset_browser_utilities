@@ -192,12 +192,12 @@ class ABU_OT_asset_export(Operator, BatchFolderOperator):
         op_props.export_filepath = self.filepath
         op_props.export_root_folder = str(get_folder_from_path(self.filepath))
         op_props.init_before_exec()
+        self._link_back = op_props.link_back  # Opening the dialog again during the run resets the setting
         return [file_export.filepath for file_export in op_props.file_exports]
 
     def on_finish(self, succeeded_files):
-        op_props = get_from_cache(AssetExportOperatorProperties)
-        if op_props.link_back:
-            for file_export in op_props.file_exports:
+        if self._link_back:
+            for file_export in get_from_cache(AssetExportOperatorProperties).file_exports:
                 if file_export.filepath not in succeeded_files:
                     continue  # The local assets are the only ones
                 for asset in file_export.assets:
