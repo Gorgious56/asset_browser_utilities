@@ -1,6 +1,6 @@
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
-from asset_browser_utilities.core.library.prop import LibraryType
+from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.log.logger import Logger
 
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
@@ -40,14 +40,11 @@ class CatalogRemoveFromOperatorProperties(PropertyGroup, BaseOperatorProps):
 
 
 class ABU_OT_catalog_remove_from(Operator, BatchFolderOperator):
+    ui_library = EXTERNAL_LIBRARY_TYPES
     bl_idname = "abu.catalog_remove_from"
     bl_label = "Batch Remove From Catalog"
 
     operator_settings: PointerProperty(type=CatalogRemoveFromOperatorProperties)
 
     def invoke(self, context, event):
-        return self._invoke(
-            context,
-            filter_assets=True,
-            init_operator_settings_arguments={"from_current_file": LibraryType.is_file_current(context)},
-        )
+        return self._invoke(context, filter_assets=True)

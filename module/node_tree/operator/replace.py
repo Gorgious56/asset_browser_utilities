@@ -4,6 +4,7 @@ from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty
 
 from asset_browser_utilities.core.log.logger import Logger
+from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 from asset_browser_utilities.module.node_tree.tool import get_all_node_trees_for_an_enum_selector
@@ -37,6 +38,7 @@ class NodeTreeReplaceOperatorProperties(PropertyGroup, BaseOperatorProps):
 
 
 class ABU_OT_node_tree_replace(Operator, BatchFolderOperator):
+    ui_library = EXTERNAL_LIBRARY_TYPES
     bl_idname = "abu.node_tree_replace"
     bl_label = "Replace Node Trees"
     bl_description = "Replace node tree A with node tree B"

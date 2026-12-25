@@ -7,6 +7,17 @@ Features removed because Blender now covers them :
 | Open Blend Folder(s) | Right-click an asset > Open File Location |
 | Materials > Replace | Outliner > right-click a material > Data-block > Remap Users |
 
+These no longer appear under "Current File", but still work on external files, folders and user libraries :
+
+| Feature | In Blender, for the current file |
+|---|---|
+| Assets > Mark | Select items in the Outliner or 3D View > Mark as Asset |
+| Assets > Unmark | Select assets > right-click > Clear Asset |
+| Catalogs > Move From A to B | Open catalog A, select its assets, drag them onto catalog B |
+| Catalogs > Remove From Catalog | Select assets, drag them onto Unassigned |
+| Node Trees > Replace | Outliner > right-click a node group > Data-block > Remap Users |
+| Author, Description, License, Copyright > Set | Select assets, edit the field in the sidebar and hold Alt while confirming, or right-click the field > Copy to Selected |
+
 This add-on aims to provide several utilities to reduce the time it takes to do operations on large libraries :
 
 Features :

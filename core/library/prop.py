@@ -34,9 +34,12 @@ class LibraryType(Enum):
         else:
             return LibraryType.FileCurrent.value
 
-    @staticmethod
-    def is_file_current(context):
-        return LibraryType.get_library_type_from_context(context) == LibraryType.FileCurrent.value
+# For operators that core Blender already covers in the current file
+EXTERNAL_LIBRARY_TYPES = (
+    LibraryType.FileExternal.value,
+    LibraryType.FolderExternal.value,
+    LibraryType.UserLibrary.value,
+)
 
 
 class LibraryExportSettings(PropertyGroup):

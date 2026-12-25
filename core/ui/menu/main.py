@@ -1,7 +1,7 @@
 import bpy
 from bpy.types import Menu
 
-from asset_browser_utilities.core.library.prop import LibraryType
+from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES, LibraryType
 from asset_browser_utilities.core.cache.tool import get_current_operator_properties
 
 from .tool import set_layout_library_file_external, set_layout_library_folder, set_layout_library_user
@@ -27,14 +27,17 @@ class ABU_MT_submenu(Menu):
 
     def draw_shared_menus(self, context):
         layout = self.layout
+        is_external = LibraryType.get_library_type_from_context(context) in EXTERNAL_LIBRARY_TYPES
         layout.menu("ABU_MT_assets", icon="ASSET_MANAGER")
         layout.menu("ABU_MT_tags", icon="BOOKMARKS")
         layout.menu("ABU_MT_previews", icon="SEQ_PREVIEW")
         layout.menu("ABU_MT_catalogs", icon="OUTLINER_COLLECTION")
-        layout.menu("ABU_MT_author", icon="USER")
-        layout.menu("ABU_MT_copyright", icon="COPY_ID")
+        if is_external:
+            layout.menu("ABU_MT_author", icon="USER")
+            layout.menu("ABU_MT_copyright", icon="COPY_ID")
         layout.menu("ABU_MT_description", icon="FILE_TEXT")
-        layout.menu("ABU_MT_license", icon="FAKE_USER_OFF")
+        if is_external:
+            layout.menu("ABU_MT_license", icon="FAKE_USER_OFF")
         layout.menu("ABU_MT_material", icon="MATERIAL")
         layout.menu("ABU_MT_node_tree", icon="NODETREE")
         if LibraryType.get_library_type_from_context(context) == LibraryType.UserLibrary.value:

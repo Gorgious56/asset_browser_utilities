@@ -2,6 +2,7 @@ from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, StringProperty
 
 from asset_browser_utilities.core.log.logger import Logger
+from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 
@@ -18,6 +19,7 @@ class DescriptionSetOperatorProperties(PropertyGroup, BaseOperatorProps):
 
 
 class ABU_OT_description_set(Operator, BatchFolderOperator):
+    ui_library = EXTERNAL_LIBRARY_TYPES
     bl_idname = "abu.description_set"
     bl_label = "Batch Set Description"
     bl_description = "Batch Set Description. Leave Field Empty to remove description"

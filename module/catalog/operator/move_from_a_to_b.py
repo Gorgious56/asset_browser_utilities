@@ -2,6 +2,7 @@ from asset_browser_utilities.core.log.logger import Logger
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, StringProperty
 
+from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 from asset_browser_utilities.core.filter.catalog import FilterCatalog
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper
@@ -42,6 +43,7 @@ class CatalogMoveFromAToBOperatorProperties(PropertyGroup, BaseOperatorProps):
 
 
 class ABU_OT_catalog_move_from_a_to_b(Operator, BatchFolderOperator):
+    ui_library = EXTERNAL_LIBRARY_TYPES
     bl_idname = "abu.catalog_move_from_a_to_b"
     bl_label = "Batch Move Assets From One Catalog to Another One"
 
