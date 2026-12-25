@@ -1,3 +1,5 @@
+__Requires Blender 5.2 LTS or newer.__
+
 This add-on aims to provide several utilities to reduce the time it takes to do operations on large libraries :
 
 Features :

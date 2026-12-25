@@ -27,6 +27,7 @@ then each operation is applied to the second asset, etc.",
             ("+",) * 3,
             ("-",) * 3,
         ),
+        get=lambda self: 0,  # Always "NONE": the + and - buttons only trigger the setter
         set=update_operations_amount,
     )  # type: ignore
     shown_ops: IntProperty(default=1, min=1)  # type: ignore

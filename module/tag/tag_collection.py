@@ -27,6 +27,7 @@ class TagCollection(PropertyGroup):
             ("+",) * 3,
             ("-",) * 3,
         ),
+        get=lambda self: 0,  # Always "NONE": the + and - buttons only trigger the setter
         set=set_shown_tags,
     )
 
