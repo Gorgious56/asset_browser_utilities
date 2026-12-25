@@ -1,4 +1,4 @@
-__Requires Blender 5.2 LTS or newer.__
+__Requires Blender 5.2 LTS or newer.__ For Blender 4.2 to 4.5, use the [blender-4.2-4.5](https://github.com/Gorgious56/asset_browser_utilities/tree/blender-4.2-4.5) tag.
 
 Features removed because Blender now covers them :
 
