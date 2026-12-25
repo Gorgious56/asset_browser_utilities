@@ -1,4 +1,5 @@
 from asset_browser_utilities.core.test.prop import TestOperator
+from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
 
 from asset_browser_utilities.module.asset.tool import all_assets
 
@@ -6,6 +7,7 @@ from asset_browser_utilities.module.asset.tool import all_assets
 def test_setting_author_on_all_assets(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=AuthorSetOperatorProperties,
         filter_assets=True,
     )
 
@@ -16,4 +18,4 @@ def test_setting_author_on_all_assets(filepath):
         for asset in all_assets():
             assert (
                 asset.author == author
-            ), f"{repr(asset)}'s author should be '{author}' instead of '{asset.asset_data.author}'"
+            ), f"{repr(asset)}'s author should be '{author}' instead of '{asset.author}'"

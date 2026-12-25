@@ -20,17 +20,6 @@ def all_assets():
                     yield asset.asset_data
 
 
-def all_assets_container_and_name():
-    asset_names = []
-    for d in dir(bpy.data):
-        container = getattr(bpy.data, d)
-        if "bpy_prop_collection" in str(type(container)):
-            for asset in container:
-                if is_asset(asset):
-                    asset_names.append((d, asset.name))
-    return asset_names
-
-
 def get_selected_assets_cache():
     return get_from_cache(SelectedAssetRepresentations)
 

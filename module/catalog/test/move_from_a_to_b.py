@@ -1,5 +1,6 @@
 import bpy
 from asset_browser_utilities.core.test.prop import TestOperator
+from asset_browser_utilities.module.catalog.operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
 
 
 from asset_browser_utilities.module.catalog.test.tool import (
@@ -13,6 +14,7 @@ from asset_browser_utilities.module.catalog.test.tool import (
 def test_moving_all_assets_from_catalog_a_to_catalog_b(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=CatalogMoveFromAToBOperatorProperties,
         filter_assets=True,
     )
 

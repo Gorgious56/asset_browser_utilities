@@ -14,10 +14,9 @@ def test_moving_all_assets_to_an_already_existing_catalog(filepath):
         print(f"      Test moving assets under mode '{mode}'")
         test_op = TestOperator(
             filepath=filepath,
+            op_props_class=CatalogMoveOperatorProperties,
             filter_assets=True,
         )
-
-        bpy.ops.wm.open_mainfile(filepath=str(filepath))
 
         test_op.op_props.mode = mode
         test_op.op_props.catalog_name = "Test"

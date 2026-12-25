@@ -1,5 +1,6 @@
 import bpy
 from asset_browser_utilities.core.test.prop import TestOperator
+from asset_browser_utilities.module.catalog.operator.remove_from import CatalogRemoveFromOperatorProperties
 
 
 
@@ -12,9 +13,10 @@ from asset_browser_utilities.module.catalog.test.tool import (
 )
 
 
-def test_removing_all_assets_from_call_catalogs(filepath):
+def test_removing_all_assets_from_all_catalogs(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=CatalogRemoveFromOperatorProperties,
         filter_assets=True,
     )
 
@@ -29,6 +31,7 @@ def test_removing_all_assets_from_call_catalogs(filepath):
 def test_removing_all_assets_from_a_specific_catalog(filepath):
     test_op = TestOperator(
         filepath=filepath,
+        op_props_class=CatalogRemoveFromOperatorProperties,
         filter_assets=True,
     )
 
