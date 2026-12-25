@@ -12,6 +12,7 @@ from asset_browser_utilities.core.library.prop import LibraryExportSettings
 from asset_browser_utilities.core.library.tool import (
     get_directory_name,
     get_blend_data_name,
+    get_files_in_folder,
 )
 from asset_browser_utilities.core.filter.type import get_types
 from asset_browser_utilities.core.library.reader import assets_of_blend_file
@@ -57,7 +58,7 @@ class AssetLibraryDummy(PropertyGroup):
     def init_assets(self):
         library_settings = get_from_cache(LibraryExportSettings)
         library_path = Path(library_settings.library_user_path)
-        blend_files = [fp for fp in library_path.glob("**/*.blend") if fp.is_file()]
+        blend_files = get_files_in_folder(library_path, recursive=True)
         Logger.display(f"Checking the content of library '{library_path}' :")          
         asset_types = {asset_type[0] for asset_type in get_types()}
         for i, blend_file in enumerate(blend_files):

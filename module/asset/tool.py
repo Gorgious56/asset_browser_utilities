@@ -1,5 +1,6 @@
 import bpy
 from asset_browser_utilities.core.cache.tool import get_from_cache
+from asset_browser_utilities.core.library.tool import iterate_over_all_containers
 from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
 
 
@@ -12,12 +13,9 @@ def is_asset(obj):
 
 
 def all_assets():
-    for d in dir(bpy.data):
-        container = getattr(bpy.data, d)
-        if "bpy_prop_collection" in str(type(container)):
-            for asset in container:
-                if is_asset(asset):
-                    yield asset.asset_data
+    for block in iterate_over_all_containers():
+        if is_asset(block):
+            yield block.asset_data
 
 
 def get_selected_assets_cache():

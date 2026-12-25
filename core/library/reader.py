@@ -5,6 +5,8 @@ from pathlib import Path
 
 import bpy
 
+from asset_browser_utilities.core.library.tool import iterate_over_containers
+
 
 @contextmanager
 def assets_of_blend_file(filepath):
@@ -15,13 +17,7 @@ def assets_of_blend_file(filepath):
     Raises OSError if the file cannot be read.
     """
     if bpy.data.filepath and Path(filepath) == Path(bpy.data.filepath):
-        yield [
-            (name, block)
-            for name in dir(bpy.data)
-            if isinstance(getattr(bpy.data, name), bpy.types.bpy_prop_collection)
-            for block in getattr(bpy.data, name)
-            if block.asset_data and not block.library
-        ]
+        yield [(name, block) for name, block in iterate_over_containers() if block.asset_data and not block.library]
         return
     with bpy.data.temp_data() as data:
         with data.libraries.load(str(filepath), assets_only=True) as (source, target):

@@ -9,6 +9,9 @@ from asset_browser_utilities.core.library.prop import LibraryExportSettings, Lib
 from asset_browser_utilities.core.file.path import read_lines_sequentially
 
 
+UNASSIGNED_CATALOG_ID = "00000000-0000-0000-0000-000000000000"
+
+
 def all_catalogs():
     return CatalogsHelper().get_catalogs(None, None)
 

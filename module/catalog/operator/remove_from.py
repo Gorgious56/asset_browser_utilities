@@ -5,10 +5,7 @@ from asset_browser_utilities.core.log.logger import Logger
 
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 from asset_browser_utilities.core.filter.catalog import FilterCatalog
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
-
-
-UNASSIGNED_CATALOG_ID = "00000000-0000-0000-0000-000000000000"
+from asset_browser_utilities.module.catalog.tool import CatalogsHelper, UNASSIGNED_CATALOG_ID
 
 
 class CatalogRemoveFromOperatorProperties(PropertyGroup, BaseOperatorProps):

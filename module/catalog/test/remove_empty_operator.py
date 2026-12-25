@@ -4,12 +4,12 @@ import bpy
 
 from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.module.catalog.test.remove_empty_library import _make_library
+from asset_browser_utilities.module.catalog.test.tool import make_library
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper
 
 
 def test_removing_empty_catalogs_of_an_external_folder_keeps_the_used_ones(filepath):
-    library, first, second = _make_library()
+    library, first, second = make_library()
     bpy.ops.wm.open_mainfile(filepath=str(library / "first.blend"))
     CatalogsHelper().ensure_or_create_catalog_definition("empty")
     get_from_cache(LibraryExportSettings).source = LibraryType.FolderExternal.value

@@ -6,14 +6,14 @@ from pathlib import Path
 import bpy
 
 from asset_browser_utilities.core.library.tool import append_asset, link_asset
-from asset_browser_utilities.module.asset.test.append import _save
+from asset_browser_utilities.module.asset.test.tool import save_with_materials
 
 
 def test_appending_next_to_a_linked_material_of_the_same_name(filepath):
     folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
-    _save(folder, "linked.blend", ("Wood", 0.1))
-    _save(folder, "library.blend", ("Wood", 0.9))
-    _save(folder, "work.blend")
+    save_with_materials(folder, "linked.blend", ("Wood", 0.1))
+    save_with_materials(folder, "library.blend", ("Wood", 0.9))
+    save_with_materials(folder, "work.blend")
     link_asset(str(folder / "linked.blend"), "material", "Wood")
 
     appended = append_asset(str(folder / "library.blend"), "material", "Wood")

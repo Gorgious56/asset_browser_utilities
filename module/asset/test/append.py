@@ -7,39 +7,14 @@ import bpy
 
 from asset_browser_utilities.core.test.prop import TestOperator
 from asset_browser_utilities.module.asset.export.operator import AssetExportOperatorProperties
-
-
-def _add_material_asset(name, roughness):
-    material = bpy.data.materials.new(name)
-    material.asset_mark()
-    material.roughness = roughness
-    return material
-
-
-def _add_user_of(material):
-    mesh = bpy.data.meshes.new(f"user of {material.name}")
-    mesh.use_fake_user = True  # Saved even though no object uses it
-    mesh.materials.append(material)
-    return mesh.name
-
-
-def _roughness_of(mesh_name):
-    return round(bpy.data.meshes[mesh_name].materials[0].roughness, 2)
-
-
-def _save(folder, name, *materials):
-    """Save a new file holding the given (name, roughness) material assets, each one used by a mesh."""
-    bpy.ops.wm.read_homefile(use_empty=True)
-    users = [_add_user_of(_add_material_asset(*material)) for material in materials]
-    bpy.ops.wm.save_as_mainfile(filepath=str(folder / name))
-    return users
+from asset_browser_utilities.module.asset.test.tool import roughness_of, save_with_materials
 
 
 def _export(filepath, overwrite):
     """Export "Wood" and "Steel" to a target that already has a "Wood", and reopen the target."""
     folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
-    target_users = _save(folder, "target.blend", ("Wood", 0.1))
-    _save(folder, "source.blend", ("Wood", 0.9), ("Steel", 0.5))
+    target_users = save_with_materials(folder, "target.blend", ("Wood", 0.1))
+    save_with_materials(folder, "source.blend", ("Wood", 0.9), ("Steel", 0.5))
     test_op = TestOperator(filepath, AssetExportOperatorProperties)
     test_op.op_props.source_filepath = str(folder / "source.blend")
     test_op.op_props.overwrite = overwrite
@@ -60,12 +35,12 @@ def _export(filepath, overwrite):
 def test_exporting_with_overwrite_gives_the_new_asset_to_the_users_of_the_old_one(filepath):
     wood_user = _export(filepath, overwrite=True)
 
-    assert _roughness_of(wood_user) == 0.9
+    assert roughness_of(wood_user) == 0.9
     assert sorted(m.name for m in bpy.data.materials) == ["Steel", "Wood"]
 
 
 def test_exporting_without_overwrite_adds_the_new_assets_and_leaves_the_existing_one(filepath):
     wood_user = _export(filepath, overwrite=False)
 
-    assert _roughness_of(wood_user) == 0.1
+    assert roughness_of(wood_user) == 0.1
     assert sorted(m.name for m in bpy.data.materials) == ["Steel", "Wood"]

@@ -4,6 +4,7 @@ from bpy.props import PointerProperty
 from asset_browser_utilities.core.filter.asset import FilterAssets
 from asset_browser_utilities.core.filter.author import FilterAuthor
 from asset_browser_utilities.core.filter.catalog import FilterCatalog
+from asset_browser_utilities.module.catalog.tool import UNASSIGNED_CATALOG_ID
 from asset_browser_utilities.core.filter.copyright import FilterCopyright
 from asset_browser_utilities.core.filter.container import AssetContainer
 from asset_browser_utilities.core.filter.license import FilterLicense
@@ -67,7 +68,7 @@ class AssetFilterSettings(PropertyGroup):
             asset_container.filter_assets()
             if self.filter_catalog.active:
                 uuid = (
-                    "00000000-0000-0000-0000-000000000000"
+                    UNASSIGNED_CATALOG_ID
                     if self.filter_catalog.unassigned
                     else self.filter_catalog.catalog_uuid
                 )
