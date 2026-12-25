@@ -93,6 +93,11 @@ class LibraryExportSettings(PropertyGroup):
     def filepath(self):
         return self.files[0]
 
+    @property
+    def root_folder(self):
+        """Folder that holds the files of the operation, for a folder or a user library."""
+        return Path(self.library_user_path if self.source == LibraryType.UserLibrary.value else self.folder)
+
     def init(self, remove_backup_allow=False):
         self.remove_backup_allow = remove_backup_allow
         self.remove_backup = False
@@ -125,17 +130,17 @@ class LibraryExportSettings(PropertyGroup):
         # https://pynative.com/python-file-creation-modification-datetime/
         return [f for f in files if get_from_cache(LibraryExportSettings).filter_date.filter(f.stat().st_mtime)]
 
-    def get_files(self, file_extension="blend"):
+    def get_files(self, file_extensions=("blend",)):
         self = get_from_cache(LibraryExportSettings)
         if self.source == LibraryType.FileCurrent.value:
             files = [Path(bpy.data.filepath)]
         elif self.source == LibraryType.FileExternal.value:
             files = [Path(f) for f in self.files]
         elif self.source == LibraryType.FolderExternal.value:
-            files = get_files_in_folder(self.folder, recursive=self.recursive, extension=file_extension)
+            files = [f for e in file_extensions for f in get_files_in_folder(self.folder, self.recursive, e)]
         else:  # User Library
             folder = Path(self.library_user_path)
-            files = get_files_in_folder(folder, recursive=True, extension=file_extension)
+            files = [f for e in file_extensions for f in get_files_in_folder(folder, True, e)]
 
         files = self.filter_files_by_name(files)
         files = self.filter_files_by_date(files)

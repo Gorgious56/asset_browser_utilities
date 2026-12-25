@@ -74,9 +74,6 @@ then each operation is applied to the second asset, etc.",
             self.operations.add()
 
     def init(self, from_current_file=False):
-        self.asset = None
-        self.operation = -1
-        self.active = True
         self.ensure_operations_amount()
 
     def copy_from(self, source):
@@ -88,53 +85,28 @@ then each operation is applied to the second asset, etc.",
 
     def run_in_file(self, attributes=None):
         assets = self.get_assets()
-        if not assets:
+        chosen = [
+            (operation_cls, setting, set())  # The set: what a renaming operation has already done
+            for setting in list(self.operations)[: self.shown_ops]
+            if (operation_cls := OPERATION_MAPPING.get(setting.type)) not in (None, NONE_OPERATION)
+        ]
+        if not assets or not chosen:
             return False
-        if self.operate_in_batches:
-            self.execute_in_batches(assets)
-        else:
-            for asset in assets:
-                self.run_on_asset(asset)
+        groups = [assets] if self.operate_in_batches else [[asset] for asset in assets]
+        for group in groups:
+            for operation_cls, setting, renamed in chosen:
+                apply_operation(operation_cls, setting, group, renamed)
         return True
 
-    def run_on_asset(self, asset):
-        if self.operation < self.shown_ops - 1:
-            self.operation += 1
-            operation_pg = self.operations[self.operation]
-            if isinstance(operation_pg, NONE_OPERATION):
-                return False
-            operation_cls = OPERATION_MAPPING.get(operation_pg.type)
-            if not operation_cls or operation_cls == NONE_OPERATION:
-                return False
-            if hasattr(operation_cls, "ATTRIBUTE"):
-                value = getattr(operation_pg, operation_cls.ATTRIBUTE)
-                operation_cls.OPERATION([asset], value)
-            elif hasattr(operation_cls, "ATTRIBUTES"):
-                values = [getattr(operation_pg, attr) for attr in operation_cls.ATTRIBUTES]
-                operation_cls.OPERATION([asset], *values)
-            else:
-                operation_cls.OPERATION([asset])
-            Logger.display(f"Successfully Done '{operation_cls.LABEL}' to asset : {asset}")
-        else:
-            return False
 
-    def execute_in_batches(self, assets):
-        for i in range(self.shown_ops):
-            operation_pg = self.operations[i]
-            if isinstance(operation_pg, NONE_OPERATION):
-                continue
-            operation_cls = OPERATION_MAPPING.get(operation_pg.type)
-            if not operation_cls or operation_cls == NONE_OPERATION:
-                continue
-            if hasattr(operation_cls, "ATTRIBUTE"):
-                value = getattr(operation_pg, operation_cls.ATTRIBUTE)
-                operation_cls.OPERATION(assets, value)
-            elif hasattr(operation_cls, "ATTRIBUTES"):
-                values = [getattr(operation_pg, attr) for attr in operation_cls.ATTRIBUTES]
-                operation_cls.OPERATION(assets, *values)
-            else:
-                operation_cls.OPERATION(assets)
-            Logger.display(f"Successfully Done '{operation_cls.LABEL}' to assets : {list(assets)}")
+def apply_operation(operation_cls, setting, assets, renamed):
+    if hasattr(operation_cls, "ATTRIBUTE"):
+        names = (operation_cls.ATTRIBUTE,)
+    else:
+        names = getattr(operation_cls, "ATTRIBUTES", ())
+    state = {"renamed": renamed} if getattr(operation_cls, "RENAMES_SHARED_DATA", False) else {}
+    operation_cls.OPERATION(assets, *(getattr(setting, name) for name in names), **state)
+    Logger.display(f"Successfully Done '{operation_cls.LABEL}' to assets : {list(assets)}")
 
 
 class ABU_OT_operation_custom(Operator, BatchFolderOperator):

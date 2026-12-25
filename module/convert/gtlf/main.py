@@ -15,6 +15,8 @@ from asset_browser_utilities.core.operator.tool import BatchFolderOperator
 from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.file.save import save_file_as
 
+from asset_browser_utilities.module.convert.gtlf.tool import MODEL_EXTENSIONS, blend_path_for_model, models_of_folder
+
 
 import_ops_from_file_extension = {
     "gltf": bpy.ops.import_scene.gltf,
@@ -75,11 +77,13 @@ class ModelConvertOperatorProperties(PropertyGroup, BaseOperatorProps):
 
     def run_in_file(self, attributes=None):
         file = Path(attributes["filepath"])
-        blend_name = file.parent.name if file.parent.name != "source" else file.parent.parent.name
-        blend_file = str(file.parent / (blend_name + ".blend"))
+        blend_path = blend_path_for_model(file, MODEL_EXTENSIONS[self.file_extension])
+        blend_name, blend_file = blend_path.stem, str(blend_path)
         if Path(blend_file).exists() and not self.overwrite:
             print(f"{blend_file} already exists. Do not overwrite.")
         else:
+            # The startup file of the user would end up in the model: its cube would even be joined to it
+            bpy.ops.wm.read_homefile(use_empty=True)
             import_ops_from_file_extension[self.file_extension](filepath=str(file))
             import_and_clean(
                 file,
@@ -95,7 +99,11 @@ class ModelConvertOperatorProperties(PropertyGroup, BaseOperatorProps):
                 remove_backup=get_from_cache(LibraryExportSettings).remove_backup,
             )  # For unpacking we need to save the file
             if self.unpack_textures:
-                bpy.ops.file.unpack_all(method="USE_LOCAL")
+                if len(models_of_folder(file, MODEL_EXTENSIONS[self.file_extension])) > 1:
+                    # Two models may embed different images of the same name
+                    unpack_images_into(f"//textures/{blend_name}")
+                else:
+                    bpy.ops.file.unpack_all(method="USE_LOCAL")
             save_file_as(
                 filepath=blend_file,
                 remove_backup=get_from_cache(LibraryExportSettings).remove_backup,
@@ -114,8 +122,20 @@ class ABU_OT_ModelConvert(Operator, BatchFolderOperator):
         return self._invoke(context, filter_assets=False, filter_type=False, filter_selection=False, filter_name=False)
 
     @property
-    def file_extension(self):
-        return get_from_cache(ModelConvertOperatorProperties).file_extension
+    def file_extensions(self):
+        return MODEL_EXTENSIONS[get_from_cache(ModelConvertOperatorProperties).file_extension]
+
+
+def unpack_images_into(folder):
+    for image in bpy.data.images:
+        if image.packed_file:
+            # Written by hand: "unpack" only writes where the image was packed from
+            filepath = f"{folder}/{bpy.path.clean_name(image.name)}.{image.file_format.lower()}"
+            target = Path(bpy.path.abspath(filepath))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(image.packed_file.data)
+            image.unpack(method="REMOVE")
+            image.filepath_raw = filepath
 
 
 def scale_my_model(obj, scale):
@@ -152,7 +172,7 @@ def decimate_geometry_and_create_driver(obj, target_faces, apply_decimate):
 
     if apply_decimate:
         with bpy.context.temp_override(object=obj):
-            bpy.ops.object.modifier_apply(apply_as="DATA", modifier=dec_mod_name)
+            bpy.ops.object.modifier_apply(modifier=dec_mod_name)
 
 
 def clean_geometry(context):

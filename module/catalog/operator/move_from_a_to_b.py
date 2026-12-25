@@ -54,7 +54,7 @@ class ABU_OT_catalog_move_from_a_to_b(Operator, BatchFolderOperator):
     operator_settings: PointerProperty(type=CatalogMoveFromAToBOperatorProperties)
 
     def invoke(self, context, event):
-        return self._invoke(context)
+        return self._invoke(context, filter_assets=True)
 
     def get_missing_choice(self):
         op_props = get_from_cache(CatalogMoveFromAToBOperatorProperties)
