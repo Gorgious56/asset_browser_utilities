@@ -7,13 +7,13 @@ import bpy
 
 from asset_browser_utilities.core.test.prop import TestOperator
 from asset_browser_utilities.module.asset.export.operator import AssetExportOperatorProperties
-from asset_browser_utilities.module.asset.test.append import _save
+from asset_browser_utilities.module.asset.test.tool import save_with_materials
 
 
 def _export_wood(filepath, target):
     """Export the "Wood" of a new source file to `target` with Overwrite off. Returns the operator settings."""
     source = target.parent / "source.blend"
-    _save(target.parent, source.name, ("Wood", 0.9))
+    save_with_materials(target.parent, source.name, ("Wood", 0.9))
     test_op = TestOperator(filepath, AssetExportOperatorProperties, filter_assets=True, filter_types={"materials"})
     bpy.ops.wm.open_mainfile(filepath=str(source))
     test_op.op_props.overwrite = False
@@ -25,7 +25,7 @@ def _export_wood(filepath, target):
 
 def test_an_asset_already_in_the_target_is_not_listed_for_export_nor_link_back(filepath):
     target = Path(tempfile.mkdtemp(dir=bpy.app.tempdir)) / "target.blend"
-    _save(target.parent, target.name, ("Wood", 0.1))
+    save_with_materials(target.parent, target.name, ("Wood", 0.1))
 
     op_props = _export_wood(filepath, target)
 

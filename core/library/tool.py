@@ -1,3 +1,4 @@
+import os
 from enum import Enum
 from pathlib import Path
 
@@ -64,6 +65,18 @@ def get_files_in_folder(folder, recursive, extension="blend"):
         return [fp for fp in folder.glob("**/*." + extension) if fp.is_file()]
     else:
         return [fp for fp in folder.glob("*." + extension) if fp.is_file()]
+
+
+def iterate_blend_files_following_links(folder):
+    """Every .blend file of a folder and its subfolders, symbolic links included."""
+    visited = set()
+    for root, folders, files in os.walk(folder, followlinks=True):
+        real_root = os.path.realpath(root)
+        if real_root in visited:  # A link that loops back
+            folders.clear()
+            continue
+        visited.add(real_root)
+        yield from (Path(root) / name for name in files if name.lower().endswith(".blend"))
 
 
 def sanitize_library_name(name):
@@ -147,9 +160,15 @@ def append_asset(
     return asset
 
 
+def iterate_over_containers():
+    """Yield (container name, data-block) for every data-block of the current file, eg. ("materials", material)."""
+    for name in dir(bpy.data):
+        container = getattr(bpy.data, name)
+        if isinstance(container, bpy.types.bpy_prop_collection):
+            for block in container:
+                yield name, block
+
+
 def iterate_over_all_containers():
-    for d in dir(bpy.data):
-        container = getattr(bpy.data, d)
-        if "bpy_prop_collection" in str(type(container)):
-            for asset in container:
-                yield asset
+    for _, block in iterate_over_containers():
+        yield block

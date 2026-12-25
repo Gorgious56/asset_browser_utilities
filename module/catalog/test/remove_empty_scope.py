@@ -8,7 +8,7 @@ import bpy
 from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
 from asset_browser_utilities.module.catalog.operator.remove_empty import remove_empty_catalogs
-from asset_browser_utilities.module.catalog.test.remove_empty_library import _make_library
+from asset_browser_utilities.module.catalog.test.tool import make_library
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper
 
 
@@ -18,7 +18,7 @@ def _catalogs_of(folder):
 
 
 def test_catalogs_used_in_a_symlinked_subfolder_are_kept(filepath):
-    library, first, second = _make_library()
+    library, first, second = make_library()
     outside = library.parent / f"{library.name}_outside"
     shutil.move(library / "sub", outside)
     os.symlink(outside, library / "sub", target_is_directory=True)
@@ -31,7 +31,7 @@ def test_catalogs_used_in_a_symlinked_subfolder_are_kept(filepath):
 
 
 def test_a_definition_file_above_the_user_library_is_left_alone(filepath):
-    parent, first, second = _make_library()
+    parent, first, second = make_library()
     library = parent / "sub"
     libraries = bpy.context.preferences.filepaths.asset_libraries
     libraries.new(name="test", directory=str(library))
