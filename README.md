@@ -1,5 +1,12 @@
 __Requires Blender 5.2 LTS or newer.__
 
+Features removed because Blender now covers them :
+
+| Removed feature | In Blender |
+|---|---|
+| Open Blend Folder(s) | Right-click an asset > Open File Location |
+| Materials > Replace | Outliner > right-click a material > Data-block > Remap Users |
+
 This add-on aims to provide several utilities to reduce the time it takes to do operations on large libraries :
 
 Features :
@@ -60,7 +67,7 @@ Result after executing the sort operation
 
 ![image](https://user-images.githubusercontent.com/25156105/172049536-6260e781-a318-4a8e-b986-51ac652557ed.png)
 
-- __Merge or Replace Materials or Node Trees__
+- __Merge Materials, Merge or Replace Node Trees__
 ![image](https://user-images.githubusercontent.com/25156105/184472959-14d06231-c977-48f7-a269-c9b3277884ea.png)
 
 Merge : 
