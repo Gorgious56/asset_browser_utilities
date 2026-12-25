@@ -13,8 +13,8 @@ from asset_browser_utilities.core.library.tool import (
     get_directory_name,
     get_blend_data_name,
 )
-from asset_browser_utilities.core.file.path import open_file_if_different_from_current
-from asset_browser_utilities.core.filter.container import get_all_assets_in_file
+from asset_browser_utilities.core.filter.type import get_types
+from asset_browser_utilities.core.library.reader import assets_of_blend_file
 
 from asset_browser_utilities.module.library.tool import ensure_asset_uuid
 
@@ -59,20 +59,22 @@ class AssetLibraryDummy(PropertyGroup):
         library_path = Path(library_settings.library_user_path)
         blend_files = [fp for fp in library_path.glob("**/*.blend") if fp.is_file()]
         Logger.display(f"Checking the content of library '{library_path}' :")          
+        asset_types = {asset_type[0] for asset_type in get_types()}
         for i, blend_file in enumerate(blend_files):
             Logger.display(f"Fetching data... {len(blend_files) - i} files left")
-            open_file_if_different_from_current(blend_file)
-            for asset in get_all_assets_in_file():
-                if asset.library:  # Linked from another file
-                    continue
-                new_asset_dummy = self.assets.add()
-                new_asset_dummy.init(
-                    blend_file,
-                    get_directory_name(asset),
-                    asset.name,
-                    get_blend_data_name(asset),
-                    ensure_asset_uuid(asset),
-                )
+            # Not opened: that would discard the unsaved work of the current file
+            with assets_of_blend_file(blend_file) as assets:
+                for container_name, asset in assets:
+                    if container_name not in asset_types:
+                        continue
+                    new_asset_dummy = self.assets.add()
+                    new_asset_dummy.init(
+                        blend_file,
+                        get_directory_name(asset),
+                        asset.name,
+                        get_blend_data_name(asset),
+                        ensure_asset_uuid(asset),
+                    )
 
     def init_unique_assets(self):
         unique_uuids = []
@@ -100,10 +102,7 @@ class AssetLibraryDummy(PropertyGroup):
     def populate(self):
         self.assets.clear()
         self.unique_assets_indices.clear()
-        origin_file = bpy.data.filepath if bpy.data.is_saved else None
         self.init_assets()
-        if origin_file:
-            open_file_if_different_from_current(origin_file)
         self.init_unique_assets()
 
     def asset_index(self, asset_search):
