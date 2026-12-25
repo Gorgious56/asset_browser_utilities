@@ -42,11 +42,21 @@ EXTERNAL_LIBRARY_TYPES = (
 )
 
 
+def get_user_libraries(self, context):
+    # Blender does not copy these strings: without this reference, a path with an accent turns into random characters
+    get_user_libraries.items = [(a_l.path, a_l.name, "") for a_l in context.preferences.filepaths.asset_libraries]
+    return get_user_libraries.items
+
+
+class CatalogExportSettings(PropertyGroup):
+    path: StringProperty()
+
+
 class LibraryExportSettings(PropertyGroup):
     source: EnumProperty(items=[(l_t.value,) * 3 for l_t in LibraryType])
     library_user_path: EnumProperty(
         name="User Library",
-        items=lambda s, c: ((a_l.path, a_l.name, "") for a_l in c.preferences.filepaths.asset_libraries),
+        items=get_user_libraries,
     )
     recursive: BoolProperty(
         default=True,

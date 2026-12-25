@@ -6,9 +6,8 @@ from bpy.types import PropertyGroup
 from bpy.props import PointerProperty, BoolProperty, EnumProperty
 
 from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryExportSettings
+from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings
 from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
-from asset_browser_utilities.module.catalog.prop import CatalogExportSettings
 from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
 
 
@@ -90,12 +89,13 @@ class Cache(PropertyGroup):
         # We initialize all the class properties as dynamic attributes of the class.
         # We use the __annotations__ for that
         # See https://blender.stackexchange.com/a/161533/86891
+        # To call before the classes are registered: registering Cache a second time would leave the add-on preferences
+        # pointing to the first one, which no longer exists
         def class_name_to_attribute_name(name: str):
             name = name.replace("OperatorProperties", "")
             name = "op" + "".join("_" + char.lower() if char.isupper() else char.strip() for char in name).strip()
             return name
 
-        bpy.utils.unregister_class(Cache)
         for module_name, module in sys.modules.items():
             if not module_name.startswith("asset_browser_utilities.module"):
                 continue
@@ -115,4 +115,3 @@ class Cache(PropertyGroup):
                 empty_tags.append(tag)
         for tag in empty_tags:
             del Cache._GROUPS[tag]
-        bpy.utils.register_class(Cache)

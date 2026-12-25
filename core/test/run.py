@@ -15,7 +15,7 @@ PACKAGE = "asset_browser_utilities"
 
 def iter_tests():
     for module_name, module in sorted(sys.modules.items()):
-        if not module_name.startswith(f"{PACKAGE}.module.") or ".test." not in module_name:
+        if not module_name.startswith(f"{PACKAGE}.") or ".test." not in module_name:
             continue
         for name, function in getmembers(module, isfunction):
             if name.startswith("test_") and function.__module__ == module_name:

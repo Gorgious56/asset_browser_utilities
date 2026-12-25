@@ -8,14 +8,22 @@ def get_cache():
 def get_from_cache(cls):
     return get_cache().get(cls)
 
-def get_current_operator_properties():
+
+
+def get_current_operator_attribute():
+    """Name of the attribute of the cache that holds the settings of the current operator."""
     cache = get_cache()
     for prop_name in cache.__annotations__:
         prop = getattr(cache, prop_name, None)
         if not prop:
             continue
         if str(prop.__class__) == cache.op_current.class_name:
-            return prop
+            return prop_name
+
+
+def get_current_operator_properties():
+    attribute = get_current_operator_attribute()
+    return getattr(get_cache(), attribute) if attribute else None
 
 
 def get_presets(op, context):

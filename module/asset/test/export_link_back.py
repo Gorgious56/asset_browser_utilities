@@ -2,11 +2,12 @@
 # Structural cause: fixed at module/asset/export/operator.py::AssetExportOperatorProperties
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import bpy
 
 from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.export.operator import AssetExportOperatorProperties
+from asset_browser_utilities.module.asset.export.operator import ABU_OT_asset_export, AssetExportOperatorProperties
 from asset_browser_utilities.module.asset.test.tool import save_with_materials
 
 
@@ -39,7 +40,22 @@ def test_a_new_target_gets_the_asset_even_if_the_startup_file_has_the_same_name(
     bpy.ops.wm.read_homefile(use_empty=True)
     bpy.data.materials.new("Wood").roughness = 0.2
 
-    op_props.run_in_file({"thread_index": 0})
+    op_props.run_in_file({"file_index": 0})
 
     bpy.ops.wm.open_mainfile(filepath=str(target))
     assert round(bpy.data.materials["Wood"].roughness, 2) == 0.9
+
+
+def test_only_the_assets_that_were_exported_are_linked_back(filepath):
+    target = Path(tempfile.mkdtemp(dir=bpy.app.tempdir)) / "target.blend"
+    _export_wood(filepath, target)
+    wood = bpy.data.materials["Wood"]
+    operator = SimpleNamespace(_link_back=True)
+
+    ABU_OT_asset_export.on_finish(operator, succeeded_files=[])
+    assert wood.asset_data
+
+    bpy.data.libraries.write(str(target), {wood})
+    ABU_OT_asset_export.on_finish(operator, succeeded_files=[str(target)])
+    assert not wood.asset_data
+    assert [library.filepath for library in bpy.data.libraries] == [str(target)]

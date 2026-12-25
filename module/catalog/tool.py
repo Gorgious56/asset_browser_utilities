@@ -3,9 +3,8 @@ from uuid import uuid4
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.module.asset.tool import all_assets
 import bpy
-from asset_browser_utilities.module.catalog.prop import CatalogExportSettings
 from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
+from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings, LibraryType
 from asset_browser_utilities.core.file.path import read_lines_sequentially
 
 
@@ -35,7 +34,7 @@ class CatalogsHelper:
         if library_source == LibraryType.FileCurrent.value:
             root_folder = Path(bpy.data.filepath).parent
         elif library_source in (LibraryType.FileExternal.value, LibraryType.FolderExternal.value):
-            if context.area is None or context.area.type != "FILE_BROWSER":
+            if not self.is_in_file_dialog(context):
                 root_folder = Path(get_from_cache(CatalogExportSettings).path)
             else:
                 file_browser_directory = context.area.spaces.active.params.directory  # Byte string
@@ -53,6 +52,12 @@ class CatalogsHelper:
         else:
             raise Exception("The Library source is not correct")
         return self.find_catalog_file(root_folder)
+
+    @staticmethod
+    def is_in_file_dialog(context):
+        """An asset browser is a file browser too, but its folder is not the one of the operation."""
+        area = context.area
+        return area is not None and area.type == "FILE_BROWSER" and area.spaces.active.active_operator is not None
 
     @classmethod
     def find_catalog_file(cls, folder):

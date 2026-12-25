@@ -56,7 +56,7 @@ class ABU_OT_catalog_remove_empty(Operator, BatchFolderOperator):
                     return {"CANCELLED"}
                 get_current_operator_properties().run_in_file()
             else:
-                files = self.filter_files(library_settings.get_files(self.file_extension))
+                files = self.get_files_to_process()
                 definition_files = {CatalogsHelper.find_catalog_file(file.parent) for file in files} - {None}
                 if library_settings.source == LibraryType.UserLibrary.value:
                     # What is above a user library does not belong to it

@@ -1,5 +1,6 @@
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
+from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.log.logger import Logger
 
@@ -54,3 +55,8 @@ class ABU_OT_catalog_remove_from(Operator, BatchFolderOperator):
 
     def invoke(self, context, event):
         return self._invoke(context, filter_assets=True)
+
+    def get_missing_choice(self):
+        op_props = get_from_cache(CatalogRemoveFromOperatorProperties)
+        if op_props.filter and not op_props.catalog.catalog:
+            return "a catalog"

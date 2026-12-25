@@ -1,3 +1,4 @@
+from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.log.logger import Logger
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, StringProperty
@@ -54,3 +55,8 @@ class ABU_OT_catalog_move_from_a_to_b(Operator, BatchFolderOperator):
 
     def invoke(self, context, event):
         return self._invoke(context)
+
+    def get_missing_choice(self):
+        op_props = get_from_cache(CatalogMoveFromAToBOperatorProperties)
+        if not op_props.catalog_from.catalog or not op_props.catalog_to.catalog:
+            return "the two catalogs"
