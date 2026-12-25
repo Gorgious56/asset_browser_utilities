@@ -1,5 +1,3 @@
-from pathlib import Path
-import typing
 import bpy
 from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
@@ -35,26 +33,6 @@ def all_assets_container_and_name():
 
 def get_selected_assets_cache():
     return get_from_cache(SelectedAssetRepresentations)
-
-
-def get_selected_assets_fullpaths(context=None) -> typing.Iterable[Path]:
-    # https://blender.stackexchange.com/a/261321/86891
-    if context is None:
-        context = bpy.context
-    current_library_name = context.area.spaces.active.params.asset_library_reference
-
-    if current_library_name == "LOCAL":  # Current file
-        for asset_file in context.selected_assets:
-            yield Path(asset_file.full_path)
-    else:
-        for asset_file in context.selected_assets:
-            yield Path(asset_file.full_library_path)
-
-
-def get_selected_assets_folderpaths(context=None) -> typing.Iterable[Path]:
-    if context is None:
-        context = bpy.context
-    return set(p.parent for p in get_selected_assets_fullpaths(context))
 
 
 def get_selected_linked_objects_in_outliner(context=None):
