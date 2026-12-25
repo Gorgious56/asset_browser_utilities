@@ -5,6 +5,8 @@ from pathlib import Path
 
 import bpy
 
+from asset_browser_utilities.core.cache.tool import get_from_cache
+from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
 from asset_browser_utilities.core.test.prop import TestOperator
 from asset_browser_utilities.module.catalog.operator.remove_empty import CatalogRemoveEmptyOperatorProperties
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper, all_catalogs
@@ -22,6 +24,8 @@ def _save_file_using_a_catalog(filepath, catalog_tree):
 
 
 def _make_library():
+    # The catalog helper reads this setting, which an earlier test may have left on external files
+    get_from_cache(LibraryExportSettings).source = LibraryType.FileCurrent.value
     library = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
     (library / "sub").mkdir()
     CatalogsHelper(library / CatalogsHelper.CATALOGS_FILENAME).create_catalog_file()
