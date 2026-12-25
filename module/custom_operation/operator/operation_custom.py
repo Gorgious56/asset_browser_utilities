@@ -87,11 +87,15 @@ then each operation is applied to the second asset, etc.",
             copy_simple_property_group(op, new_op)
 
     def run_in_file(self, attributes=None):
+        assets = self.get_assets()
+        if not assets:
+            return False
         if self.operate_in_batches:
-            self.execute_in_batches(self.get_assets())
+            self.execute_in_batches(assets)
         else:
-            for asset in self.get_assets():
+            for asset in assets:
                 self.run_on_asset(asset)
+        return True
 
     def run_on_asset(self, asset):
         if self.operation < self.shown_ops - 1:

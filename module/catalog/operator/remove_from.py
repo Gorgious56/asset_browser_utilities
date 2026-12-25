@@ -8,6 +8,9 @@ from asset_browser_utilities.core.filter.catalog import FilterCatalog
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper
 
 
+UNASSIGNED_CATALOG_ID = "00000000-0000-0000-0000-000000000000"
+
+
 class CatalogRemoveFromOperatorProperties(PropertyGroup, BaseOperatorProps):
     filter: BoolProperty(default=True, description="")
     catalog: PointerProperty(type=FilterCatalog)
@@ -27,16 +30,22 @@ class CatalogRemoveFromOperatorProperties(PropertyGroup, BaseOperatorProps):
 
     def run_in_file(self, attributes=None):
         helper = CatalogsHelper()
+        changed = False
         if self.filter:
             uuid, _, name = helper.catalog_info_from_uuid(self.catalog.catalog)
             for asset in self.get_assets():
                 if asset.asset_data.catalog_id == uuid:
                     asset.asset_data.catalog_id = ""
+                    changed = True
                     Logger.display(f"{repr(asset)} unassigned from catalog '{name}'")
         else:
             for asset in self.get_assets():
+                if asset.asset_data.catalog_id == UNASSIGNED_CATALOG_ID:
+                    continue
                 asset.asset_data.catalog_id = ""
+                changed = True
                 Logger.display(f"{repr(asset)} unassigned from its catalog")
+        return changed
 
 
 class ABU_OT_catalog_remove_from(Operator, BatchFolderOperator):

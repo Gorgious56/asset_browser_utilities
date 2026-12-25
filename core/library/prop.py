@@ -55,8 +55,8 @@ class LibraryExportSettings(PropertyGroup):
     )
     remove_backup: BoolProperty(
         name="Remove Backup",
-        description="Check to automatically delete the creation of backup files when 'Save Versions' is enabled in the preferences\nThis will prevent duplicating files when they are overwritten\nWarning : Backup files ending in .blend1 will be deleted permanently",
-        default=True,
+        description="Check to automatically delete the creation of backup files when 'Save Versions' is enabled in the preferences\nThis will prevent duplicating files when they are overwritten\nA backup that already existed is kept",
+        default=False,
     )
     remove_backup_allow: BoolProperty()
     files_prop: CollectionProperty(type=StringPropertyCollection)
@@ -83,9 +83,9 @@ class LibraryExportSettings(PropertyGroup):
     def filepath(self):
         return self.files[0]
 
-    def init(self, remove_backup=False):
-        self.remove_backup_allow = remove_backup
-        self.remove_backup = remove_backup
+    def init(self, remove_backup_allow=False):
+        self.remove_backup_allow = remove_backup_allow
+        self.remove_backup = False
         self.filter_date.init()
 
     def draw_asset_library(self, layout):

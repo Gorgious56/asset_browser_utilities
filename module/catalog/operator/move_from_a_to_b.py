@@ -31,15 +31,18 @@ class CatalogMoveFromAToBOperatorProperties(PropertyGroup, BaseOperatorProps):
         helper = CatalogsHelper()
         uuid_from, tree_from, name_from = helper.catalog_info_from_uuid(self.catalog_from.catalog)
         uuid_to, tree_to, name_to = helper.catalog_info_from_uuid(self.catalog_to.catalog)
+        changed = False
         if uuid_from != uuid_to:
             helper.ensure_catalog_exists(uuid_to, tree_to, name_to)
             for asset in self.get_assets():
                 asset_data = asset.asset_data
                 if asset_data.catalog_id == uuid_from:
                     asset_data.catalog_id = uuid_to
+                    changed = True
                     Logger.display(
                         f"{get_current_file_path()} : {repr(asset)} moved from catalog '{name_from}' to catalog '{name_to}'"
                     )
+        return changed
 
 
 class ABU_OT_catalog_move_from_a_to_b(Operator, BatchFolderOperator):
