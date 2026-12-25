@@ -1,9 +1,12 @@
 import bpy
 import re
 
-from asset_browser_utilities.module.material.tool import get_all_materials_for_an_enum_selector
+from asset_browser_utilities.module.material.tool import (
+    get_all_materials_without_trailing_numbers,
+    search_material_names,
+)
 from bpy.types import Operator, PropertyGroup
-from bpy.props import PointerProperty, EnumProperty, BoolProperty
+from bpy.props import PointerProperty, EnumProperty, BoolProperty, StringProperty
 
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
@@ -14,7 +17,8 @@ class MaterialMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
         name="Mode", items=(("Trailing Numbers", "Trailing Numbers", "Trailing Numbers", "LINENUMBERS_ON", 0),)
     )
     execute_all: BoolProperty(name="Merge all duplicate materials", default=False)
-    material_name: EnumProperty(name="Base Material", items=get_all_materials_for_an_enum_selector)
+    # A name, not an enum: enums are stored as a position in a list that differs from one file to another
+    material_name: StringProperty(name="Base Material", search=search_material_names)
 
     def draw(self, layout, context=None):
         box = layout.box()
@@ -26,12 +30,13 @@ class MaterialMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
 
     def run_in_file(self, attributes=None):
         if self.execute_all:
-            materials_to = [
-                bpy.data.materials.get(mat_name[0]) for mat_name in get_all_materials_for_an_enum_selector(self, None)
-            ]
+            materials_to = [bpy.data.materials[name] for name in get_all_materials_without_trailing_numbers()]
         else:
-            materials_to = [bpy.data.materials.get(self.material_name)]
+            materials_to = [m for m in (bpy.data.materials.get(self.material_name),) if m is not None]
+            if not materials_to:
+                Logger.display(f"No material named '{self.material_name}' in this file")
         materials_to_names = [m.name for m in materials_to]
+        changed = False
 
         if self.mode == "Trailing Numbers":
             for material_to in materials_to:
@@ -46,6 +51,8 @@ class MaterialMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
                 for material in materials_from:
                     material.user_remap(material_to)
                     Logger.display(f"Replaced {repr(material)} by {repr(material_to)}")
+                    changed = True
+        return changed
 
 
 class ABU_OT_material_merge(Operator, BatchFolderOperator):

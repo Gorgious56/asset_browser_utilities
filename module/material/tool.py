@@ -2,8 +2,8 @@ import bpy
 import re
 
 
-def get_all_materials_for_an_enum_selector(self, context):
-    return get_all_materials_without_trailing_numbers()
+def search_material_names(self, context, edit_text):
+    return [name for name in get_all_materials_without_trailing_numbers() if edit_text.lower() in name.lower()]
 
 
 def get_all_materials_without_trailing_numbers():
@@ -16,8 +16,7 @@ def get_all_materials_without_trailing_numbers():
             base_name = material_name[0 : search.start()]
             if base_name in all_materials:
                 duplicate_materials.add(material_name[0 : search.start()])
-    duplicate_materials = sorted(list(duplicate_materials))
-    return [(m,) * 3 for m in duplicate_materials]
+    return sorted(duplicate_materials)
 
 
 def get_all_materials_used_by_assets(assets):

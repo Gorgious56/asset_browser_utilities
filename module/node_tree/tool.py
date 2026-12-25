@@ -4,23 +4,19 @@ import bpy
 from asset_browser_utilities.core.log.logger import Logger
 
 
-def get_all_node_trees_for_an_enum_selector(self, context):
-    node_trees_enum = get_all_node_trees_for_an_enum_selector.mats_enum
-    node_trees_enum.clear()
-    if hasattr(self, "mode") and self.mode == "Trailing Numbers":
-        return get_all_node_trees_by_type_without_trailing_numbers_for_an_enum_selector(tree_type=self.tree_type)
+def search_node_tree_names(self, context, edit_text):
+    if getattr(self, "mode", None) == "Trailing Numbers":
+        names = get_node_tree_names_with_duplicates(self.tree_type)
     else:
-        return [(n_g.name,) * 3 for n_g in get_all_node_trees_by_type(tree_type=self.tree_type)]
-
-
-get_all_node_trees_for_an_enum_selector.mats_enum = []
+        names = sorted(node_tree.name for node_tree in get_all_node_trees_by_type(self.tree_type))
+    return [name for name in names if edit_text.lower() in name.lower()]
 
 
 def get_all_node_trees_by_type(tree_type):
     return [n_g for n_g in bpy.data.node_groups if n_g.type == tree_type]
 
 
-def get_all_node_trees_by_type_without_trailing_numbers_for_an_enum_selector(tree_type):
+def get_node_tree_names_with_duplicates(tree_type):
     all_node_trees = set(m.name for m in get_all_node_trees_by_type(tree_type))
     duplicate_trees = set()
     for tree_name in all_node_trees:
@@ -30,8 +26,7 @@ def get_all_node_trees_by_type_without_trailing_numbers_for_an_enum_selector(tre
             if base_name in all_node_trees:
                 duplicate_trees.add(tree_name[0 : search.start()])
     duplicate_trees.discard("Geometry Nodes")  # We don't want to overwrite plain old node trees. Rename them !
-    duplicate_trees = sorted(list(duplicate_trees))
-    return [(m,) * 3 for m in duplicate_trees]
+    return sorted(duplicate_trees)
 
 
 def replace_node_group_in_node_tree(node_tree, group_names_old, group_new):
