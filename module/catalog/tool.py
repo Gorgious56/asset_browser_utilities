@@ -60,6 +60,14 @@ class CatalogsHelper:
         return area is not None and area.type == "FILE_BROWSER" and area.spaces.active.active_operator is not None
 
     @classmethod
+    def for_root_folder(cls, root_folder, is_user_library):
+        """The definition file to write for the files under a folder, which may not exist yet."""
+        own_filepath = Path(root_folder) / cls.CATALOGS_FILENAME
+        if is_user_library:  # Blender only reads the file of the library itself
+            return cls(own_filepath)
+        return cls(cls.find_catalog_file(root_folder) or own_filepath)
+
+    @classmethod
     def find_catalog_file(cls, folder):
         """Return the definition file that applies to a folder: the nearest one upwards, or None."""
         catalog_filepath = Path(folder) / cls.CATALOGS_FILENAME
@@ -107,18 +115,12 @@ class CatalogsHelper:
         catalog_definition_lines_existing = list(self.iterate_over_catalogs())
         uuids_existing = [line.split(":")[0] for line in catalog_definition_lines_existing]
         catalog_trees_existing = [line.split(":")[1] for line in catalog_definition_lines_existing]
-        with open(self.catalog_filepath, "a") as catalog_file:
-            tree = str(tree)
-            tree = tree.replace("\\", "/")
-            if tree in catalog_trees_existing:
-                uuid = uuids_existing[catalog_trees_existing.index(tree)]
-            else:
-                uuid = str(uuid4())
-                catalog_name = tree.replace("/", "-")
-                catalog_line = f"{uuid}:{tree}:{catalog_name}"
-                catalog_file.write(catalog_line)
-                catalog_file.write("\n")
-                Logger.display(f"Created catalog definition {catalog_line} in {self.catalog_filepath}")
+        tree = str(tree).replace("\\", "/")
+        if tree in catalog_trees_existing:
+            return uuids_existing[catalog_trees_existing.index(tree)]
+        uuid = str(uuid4())
+        self.add_catalog_to_catalog_file(uuid, tree, tree.replace("/", "-"))
+        Logger.display(f"Created catalog definition {tree} in {self.catalog_filepath}")
         return uuid
 
     def is_catalog_in_catalog_file(self, uuid):

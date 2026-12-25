@@ -21,7 +21,7 @@ def rename(obj, mode, value, value_from, remove_trailing):
         obj.name = value
     elif mode == "Suffix":
         obj.name = obj.name + value
-    elif mode == "Replace":
+    elif mode == "Replace" and value_from:  # Replacing nothing would insert the value between all letters
         obj.name = obj.name.replace(value_from, value)
     elif mode == "Blend Name":
         obj.name = Path(bpy.data.filepath).stem
@@ -44,10 +44,11 @@ def rename_each_once(assets_and_targets, mode, value, value_from, same_as_asset,
 
 
 def get_material(asset, slot):
-    materials = getattr(getattr(asset, "data", None), "materials", None)
-    if materials is None or not 0 <= slot < len(materials):
+    """The material the object shows in this slot, whether the slot is linked to the object or to its data."""
+    slots = getattr(asset, "material_slots", None)
+    if slots is None or not 0 <= slot < len(slots):
         return None
-    return materials[slot]
+    return slots[slot].material
 
 
 def draw_rename_fields(layout, operation_pg):

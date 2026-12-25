@@ -42,12 +42,8 @@ class CatalogSortLikeFoldersOperatorProperties(PropertyGroup, BaseOperatorProps)
         tree = catalog_tree_of(filepath, root_folder, self.are_assets_in_subfolders)
         if tree is None:
             return None
-        if settings.source == LibraryType.UserLibrary.value:
-            helper = CatalogsHelper()  # Blender only reads the file of the library itself
-        else:
-            helper = CatalogsHelper(
-                CatalogsHelper.find_catalog_file(root_folder) or root_folder / CatalogsHelper.CATALOGS_FILENAME
-            )
+        is_user_library = settings.source == LibraryType.UserLibrary.value
+        helper = CatalogsHelper.for_root_folder(root_folder, is_user_library)
         return helper.ensure_or_create_catalog_definition(tree)
 
 

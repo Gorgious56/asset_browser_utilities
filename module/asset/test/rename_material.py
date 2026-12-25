@@ -22,6 +22,7 @@ def test_the_material_is_renamed_once_according_to_the_mode(filepath):
         (("Prefix", "Old_", "", False), "Old_Wood"),
         (("Replace", "Stee", "Woo", False), "Steed"),
         (("Set", "ignored", "", True), "Chair"),
+        (("Replace", "X", "", False), "Wood"),
     ]
 
     for (mode, value, value_from, same_as_asset), expected in cases:

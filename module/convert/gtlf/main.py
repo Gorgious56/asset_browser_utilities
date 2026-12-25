@@ -32,12 +32,7 @@ class StrProperty(PropertyGroup):
 
 class ModelConvertOperatorProperties(PropertyGroup, BaseOperatorProps):
     file_extension: bpy.props.EnumProperty(
-        items=(
-            ("gltf",) * 3,
-            ("fbx",) * 3,
-            ("stl",) * 3,
-            ("obj",) * 3,
-        ),
+        items=tuple((file_type,) * 3 for file_type in MODEL_EXTENSIONS),
         name="File Type",
     )  # type: ignore
     target_faces: IntProperty(
@@ -127,10 +122,17 @@ class ABU_OT_ModelConvert(Operator, BatchFolderOperator):
 
 
 def unpack_images_into(folder):
+    taken = set()
     for image in bpy.data.images:
         if image.packed_file:
             # Written by hand: "unpack" only writes where the image was packed from
-            filepath = f"{folder}/{bpy.path.clean_name(image.name)}.{image.file_format.lower()}"
+            name = stem = bpy.path.clean_name(image.name)
+            number = 1
+            while name.lower() in taken:  # Different image names can give the same file name
+                number += 1
+                name = f"{stem}_{number}"
+            taken.add(name.lower())
+            filepath = f"{folder}/{name}.{image.file_format.lower()}"
             target = Path(bpy.path.abspath(filepath))
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(image.packed_file.data)
