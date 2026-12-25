@@ -105,6 +105,7 @@ def append_asset(
     relative=False,
     create_liboverrides=False,
     on_conflict=NameConflict.REPLACE,
+    replaces=None,
 ):
     """Return the appended or linked data-block, or None if there is none."""
     if is_this_current_file(filepath):
@@ -129,9 +130,14 @@ def append_asset(
         if existing is not None:
             existing.name = asset_name
         return
-    if existing is not None and on_conflict is NameConflict.REPLACE:
-        existing.user_remap(asset)
-        bpy.data.batch_remove([existing])
+    replaced = [existing] if on_conflict is NameConflict.REPLACE else []
+    if replaces is not None and replaces != existing:
+        replaced.append(replaces)
+    # Before linking to the scene: the new one may take the place of an old one inside a collection
+    for old in replaced:
+        if old is not None:
+            old.user_remap(asset)
+            bpy.data.batch_remove([old])
     if blend_data_name == "objects" and asset.name not in bpy.context.scene.collection.all_objects:
         bpy.context.scene.collection.objects.link(asset)
     elif blend_data_name == "collections" and asset not in bpy.context.scene.collection.children_recursive:

@@ -125,16 +125,25 @@ class AssetExportOperatorProperties(PropertyGroup):
         """Neither export them nor link them back: the local asset would be replaced by the one of the target."""
         for i in range(len(self.file_exports) - 1, -1, -1):
             file_export = self.file_exports[i]
-            if not Path(file_export.filepath).exists():
+            target = Path(file_export.filepath)
+            if not target.exists():
                 continue
-            with bpy.data.libraries.load(file_export.filepath) as (target_content, _):
-                for j in range(len(file_export.assets) - 1, -1, -1):
-                    asset = file_export.assets[j]
-                    if asset.name in getattr(target_content, get_blend_data_name_from_directory(asset.directory)):
-                        Logger.display(f"Did not export '{asset.name}', already in '{file_export.filepath}'")
-                        file_export.assets.remove(j)
+            names_in_target = self.get_names_in(target)
+            for j in range(len(file_export.assets) - 1, -1, -1):
+                asset = file_export.assets[j]
+                if asset.name in names_in_target[get_blend_data_name_from_directory(asset.directory)]:
+                    Logger.display(f"Did not export '{asset.name}', already in '{file_export.filepath}'")
+                    file_export.assets.remove(j)
             if not file_export.assets:
                 self.file_exports.remove(i)
+
+    def get_names_in(self, target):
+        """Names of the data-blocks of a target file, by container."""
+        containers = {get_blend_data_name_from_directory(a.directory) for f in self.file_exports for a in f.assets}
+        if target == Path(bpy.data.filepath):  # The current file cannot be loaded as a library
+            return {name: [b.name for b in getattr(bpy.data, name) if not b.library] for name in containers}
+        with bpy.data.libraries.load(str(target)) as (content, _):
+            return {name: list(getattr(content, name)) for name in containers}
 
     def run_in_file(self, attributes=None):
         file_export = self.file_exports[int(attributes["thread_index"])]
