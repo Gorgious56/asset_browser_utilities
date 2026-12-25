@@ -18,8 +18,8 @@ class CatalogsHelper:
     # https://blender.stackexchange.com/questions/216230/is-there-a-workaround-for-the-known-bug-in-dynamic-enumproperty
     CATALOGS_ENUM_HANDLE = {}
 
-    def __init__(self):
-        self.catalog_filepath = self.get_catalog_filepath()
+    def __init__(self, catalog_filepath=None):
+        self.catalog_filepath = catalog_filepath or self.get_catalog_filepath()
 
     @classmethod
     def catalog_info_from_line(cls, catalog_line):
@@ -49,11 +49,16 @@ class CatalogsHelper:
             return catalog_filepath
         else:
             raise Exception("The Library source is not correct")
-        catalog_filepath = root_folder / self.CATALOGS_FILENAME
+        return self.find_catalog_file(root_folder)
+
+    @classmethod
+    def find_catalog_file(cls, folder):
+        """Return the definition file that applies to a folder: the nearest one upwards, or None."""
+        catalog_filepath = Path(folder) / cls.CATALOGS_FILENAME
         while not catalog_filepath.exists():
             if catalog_filepath.parent == catalog_filepath.parent.parent:  # Root of the disk
                 return None
-            catalog_filepath = catalog_filepath.parent.parent / self.CATALOGS_FILENAME
+            catalog_filepath = catalog_filepath.parent.parent / cls.CATALOGS_FILENAME
         return catalog_filepath
 
     @property
@@ -76,8 +81,11 @@ class CatalogsHelper:
         Logger.display(f"Created catalog definition file at {filepath}")
 
     def add_catalog_to_catalog_file(self, catalog_uuid, catalog_tree, catalog_name):
+        content = Path(self.catalog_filepath).read_text()
         with open(self.catalog_filepath, "a") as catalog_file:
-            catalog_file.write(f"{str(catalog_uuid)}:{str(catalog_tree)}:{str(catalog_name)}")
+            if content and not content.endswith("\n"):
+                catalog_file.write("\n")
+            catalog_file.write(f"{catalog_uuid}:{catalog_tree}:{catalog_name}\n")
 
     def ensure_catalog_exists(self, catalog_uuid, catalog_tree, catalog_name):
         if not self.has_catalogs:
