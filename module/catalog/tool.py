@@ -81,8 +81,11 @@ class CatalogsHelper:
         Logger.display(f"Created catalog definition file at {filepath}")
 
     def add_catalog_to_catalog_file(self, catalog_uuid, catalog_tree, catalog_name):
+        content = Path(self.catalog_filepath).read_text()
         with open(self.catalog_filepath, "a") as catalog_file:
-            catalog_file.write(f"{str(catalog_uuid)}:{str(catalog_tree)}:{str(catalog_name)}")
+            if content and not content.endswith("\n"):
+                catalog_file.write("\n")
+            catalog_file.write(f"{catalog_uuid}:{catalog_tree}:{catalog_name}\n")
 
     def ensure_catalog_exists(self, catalog_uuid, catalog_tree, catalog_name):
         if not self.has_catalogs:
