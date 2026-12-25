@@ -2,7 +2,6 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.library.prop import LibraryType
 from asset_browser_utilities.core.operator.tool import (
     BatchFolderOperator,
@@ -19,8 +18,9 @@ class AssetLinkRelocateOperatorProperties(PropertyGroup, BaseOperatorProps):
     def draw(self, layout, context=None):
         return
 
-    def init(self, from_current_file=False):
-        self.library.populate()
+    def filter_files(self, files):
+        self.library.populate()  # Here: the library may have been chosen in the dialog
+        return files
 
     def run_in_file(self, attributes=None):
         should_save = False

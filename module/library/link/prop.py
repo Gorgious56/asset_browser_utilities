@@ -1,5 +1,5 @@
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import bpy
 from bpy.types import PropertyGroup
@@ -105,6 +105,50 @@ class AssetLibraryDummy(PropertyGroup):
         self.unique_assets_indices.clear()
         self.init_assets()
         self.init_unique_assets()
+
+    @property
+    def root_assets(self):
+        """The assets the other copies of the library refer to.
+
+        Read from the collections: they reach the processes that handle the files, a Python attribute does not.
+        """
+        return [self.assets[i.value] for i in self.unique_assets_indices]
+
+    def assets_to_link(self, filepath):
+        """(copy, root asset) pairs: the copies held by a file that a link to their root asset can replace."""
+        assets_of_file = list(self.by_filepath(filepath))
+        if len(assets_of_file) < 2:  # A file with a single asset is where this asset lives
+            return []
+        root_assets = self.root_assets
+        roots_by_uuid = {}
+        for root in root_assets:
+            roots_by_uuid.setdefault(root.uuid, root)
+        return [
+            (copy, roots_by_uuid[copy.uuid])
+            for copy in self._with_their_own_uuid(assets_of_file)
+            if copy not in root_assets and roots_by_uuid[copy.uuid].filepath != filepath
+        ]
+
+    def assets_to_update(self, filepath):
+        """(root asset, newer copy) pairs: the root assets of a file that have a copy in another one.
+
+        A root asset is never taken as the copy: two of them would swap their content.
+        """
+        root_assets = self.root_assets
+        pairs = []
+        for root in self._with_their_own_uuid(list(self.by_filepath(filepath))):
+            if root not in root_assets:
+                continue
+            copies = (a for a in self.by_uuid(root.uuid) if a.filepath != filepath and a not in root_assets)
+            if copy := next(copies, None):
+                pairs.append((root, copy))
+        return pairs
+
+    @staticmethod
+    def _with_their_own_uuid(assets):
+        """Duplicating an asset in Blender also copies its uuid: nothing tells such twins apart, leave them alone."""
+        count = Counter(asset.uuid for asset in assets)
+        return [asset for asset in assets if count[asset.uuid] == 1]
 
     def asset_index(self, asset_search):
         for i, asset in enumerate(self.assets):

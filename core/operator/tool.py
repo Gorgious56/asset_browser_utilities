@@ -31,8 +31,14 @@ class ABU_OT_open_url(bpy.types.Operator):
 
 
 class BaseOperatorProps:
+    max_processes = None  # Files handled at the same time. None: as many as the preferences allow
+
     def get_assets(self):
         return get_from_cache(AssetFilterSettings).get_objects_that_satisfy_filters()
+
+    def filter_files(self, files):
+        """The files this operation has something to do in, among those the user chose."""
+        return files
 
     def prepare(self, files):
         """Called once, before the processes start: for what they would otherwise write concurrently."""
@@ -178,9 +184,10 @@ class BatchFolderOperator(ImportHelper):
         return self.process_selected_files(context, files)
 
     def process_selected_files(self, context, files):
-        get_current_operator_properties().prepare(files)
-        name = get_current_operator_properties().__class__.__name__.replace("OperatorProperties", "")
-        self._batch = start_batch(name, files, open_files=self.open_files)
+        op_props = get_current_operator_properties()
+        op_props.prepare(files)
+        name = op_props.__class__.__name__.replace("OperatorProperties", "")
+        self._batch = start_batch(name, files, open_files=self.open_files, max_running=op_props.max_processes)
         # The batch goes on by itself: the timer only wakes up this operator, which reports the result
         self._timer = context.window_manager.event_timer_add(time_step=0.1, window=context.window)
         context.window_manager.modal_handler_add(self)
@@ -237,7 +244,7 @@ class BatchFolderOperator(ImportHelper):
             for file in reversed(files):
                 if Path(file) not in files_filter:
                     files.remove(file)
-        return files
+        return get_current_operator_properties().filter_files(files)
 
     def get_files_to_process(self):
         return self.filter_files(get_from_cache(LibraryExportSettings).get_files(self.file_extensions))

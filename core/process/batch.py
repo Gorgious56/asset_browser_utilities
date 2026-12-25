@@ -19,7 +19,7 @@ class Batch:
 
     MAX_FILES_IN_SUMMARY = 10
 
-    def __init__(self, name, files, open_files=True):
+    def __init__(self, name, files, open_files=True, max_running=None):
         self.name = name
         self._folder = Path(tempfile.mkdtemp(prefix="abu_batch_", dir=bpy.app.tempdir))
         # Written once: changing a setting during the run has no effect on the files that are still waiting
@@ -39,7 +39,7 @@ class Batch:
                 )
                 for index, file in enumerate(files)
             ],
-            max_running=get_preferences().max_threads,
+            max_running=max_running or get_preferences().max_threads,
         )
 
     def update(self):
@@ -69,12 +69,12 @@ def get_running_batch():
     return _running_batch
 
 
-def start_batch(name, files, open_files=True):
+def start_batch(name, files, open_files=True, max_running=None):
     """Return at once: the files are processed in the background, even if another file is opened meanwhile."""
     global _running_batch
     if _running_batch is not None:
         raise RuntimeError("Another batch is running")
-    _running_batch = Batch(name, files, open_files)
+    _running_batch = Batch(name, files, open_files, max_running)
     bpy.app.timers.register(update_running_batch, persistent=True)
     return _running_batch
 
