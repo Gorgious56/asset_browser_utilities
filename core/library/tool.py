@@ -1,3 +1,4 @@
+from enum import Enum
 from pathlib import Path
 
 import bpy
@@ -77,7 +78,15 @@ def sanitize_library_name(name):
     return name
 
 
-def link_asset(filepath, directory, filename, relative=False, create_liboverrides=False, overwrite=True):
+class NameConflict(Enum):
+    """What to do when appending a data-block whose name is already taken in the current file."""
+
+    REPLACE = "replace"  # The users of the existing one get the new one, then it is removed
+    KEEP_EXISTING = "keep_existing"  # Nothing is appended
+    KEEP_BOTH = "keep_both"  # The new one is renamed by Blender, eg. "Name.001"
+
+
+def link_asset(filepath, directory, filename, relative=False, create_liboverrides=False):
     return append_asset(
         filepath,
         directory,
@@ -85,7 +94,6 @@ def link_asset(filepath, directory, filename, relative=False, create_liboverride
         link=True,
         relative=relative,
         create_liboverrides=create_liboverrides,
-        overwrite=overwrite,
     )
 
 
@@ -96,41 +104,39 @@ def append_asset(
     link=False,
     relative=False,
     create_liboverrides=False,
-    overwrite=True,
+    on_conflict=NameConflict.REPLACE,
 ):
+    """Return the appended or linked data-block, or None if there is none."""
     if is_this_current_file(filepath):
         return
     blend_data_name = get_blend_data_name_from_directory(directory)
     # https://blender.stackexchange.com/a/33998/86891
     library = getattr(bpy.data, blend_data_name)
+    existing = None if link else library.get(asset_name)
+    if existing is not None:
+        if on_conflict is NameConflict.KEEP_EXISTING:
+            return
+        if on_conflict is NameConflict.REPLACE:
+            existing.name = "__ABU_TEMP_FOR_APPENDING_"  # Free the name for the new one
     with bpy.data.libraries.load(
         str(filepath), link=link, relative=relative, create_liboverrides=create_liboverrides
     ) as (data_from, data_to):
-        if not link:
-            already_existing_asset = library.get(asset_name)
-            if already_existing_asset is not None:  # If we don't change existing asset with same name, we can't append a new one.
-                already_existing_asset.name = "__ABU_TEMP_FOR_APPENDING_"
-            if overwrite:
-                library_to = getattr(data_to, blend_data_name)
-                library_to.append(asset_name)
-        else:
-            library_to = getattr(data_to, blend_data_name)
-            library_to.append(asset_name)
+        getattr(data_to, blend_data_name).append(asset_name)
 
-    asset = library[asset_name, str(filepath)] if link else library.get(asset_name)
-    if asset:
-        if blend_data_name == "objects" and asset.name not in bpy.context.scene.collection.all_objects:
-            bpy.context.scene.collection.objects.link(asset)
-        elif blend_data_name == "collections" and asset.name not in bpy.context.scene.collection.children:
-            bpy.context.scene.collection.children.link(asset)
-        else:
-            asset.use_fake_user = True
-    if not link and already_existing_asset is not None and overwrite:
-        # already_existing_asset.name = asset_name
-        if hasattr(library, "remove"):
-            library.remove(already_existing_asset)
-        else:
-            print(repr(already_existing_asset))
+    asset = library[asset_name, str(filepath)] if link else getattr(data_to, blend_data_name)[0]
+    if asset is None:  # Not in the file: give its name back to the existing one
+        if existing is not None:
+            existing.name = asset_name
+        return
+    if existing is not None and on_conflict is NameConflict.REPLACE:
+        existing.user_remap(asset)
+        bpy.data.batch_remove([existing])
+    if blend_data_name == "objects" and asset.name not in bpy.context.scene.collection.all_objects:
+        bpy.context.scene.collection.objects.link(asset)
+    elif blend_data_name == "collections" and asset.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(asset)
+    else:
+        asset.use_fake_user = True
     return asset
 
 

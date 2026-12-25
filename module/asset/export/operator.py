@@ -20,6 +20,7 @@ from asset_browser_utilities.core.library.tool import (
     get_directory_name,
     get_blend_data_name_from_directory,
     append_asset,
+    NameConflict,
 )
 from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator
@@ -127,9 +128,12 @@ class AssetExportOperatorProperties(PropertyGroup):
                 self.source_filepath,
                 asset_dummy.directory,
                 asset_dummy.name,
-                overwrite=self.overwrite,
+                on_conflict=NameConflict.REPLACE if self.overwrite else NameConflict.KEEP_EXISTING,
             )
-            Logger.display(f"Exported Asset '{repr(asset)}' to '{file_export.filepath}'")
+            if asset is None:
+                Logger.display(f"Did not export '{asset_dummy.name}' to '{file_export.filepath}'")
+            else:
+                Logger.display(f"Exported Asset '{repr(asset)}' to '{file_export.filepath}'")
         save_file_as(
             filepath=file_export.filepath,
             remove_backup=get_from_cache(LibraryExportSettings).remove_backup,

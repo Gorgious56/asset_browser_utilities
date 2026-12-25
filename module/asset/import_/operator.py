@@ -1,6 +1,6 @@
 from asset_browser_utilities.core.library.prop import LibraryType
 from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.library.tool import append_asset
+from asset_browser_utilities.core.library.tool import append_asset, NameConflict
 from asset_browser_utilities.core.filter.main import AssetFilterSettings
 
 from asset_browser_utilities.core.cache.tool import get_from_cache
@@ -53,6 +53,7 @@ class AssetImportOperatorProperties(PropertyGroup, BaseOperatorProps):
                     asset_representation.id_type,
                     asset_representation.name,
                     link=self.link_type == "Link",
+                    on_conflict=NameConflict.KEEP_BOTH,
                 )
                 Logger.display(f"{self.link_type}ed {repr(asset)} from {asset_representation.full_library_path}")
         elif self.source == "Asset Library":
