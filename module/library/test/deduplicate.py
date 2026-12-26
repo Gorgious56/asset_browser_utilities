@@ -314,6 +314,35 @@ def test_a_file_that_also_holds_an_unrelated_asset_is_not_a_source(filepath):
     assert _sources(folder) == [("Steel.blend", "Steel")]
 
 
+def test_update_leaves_an_export_holding_dependencies_and_ignores_what_it_brought(filepath):
+    library = _library_of(
+        ("Wood", "Wood.blend", "1"),
+        ("Grain", "Wood.blend", "2"),
+        ("Grain", "Grain.blend", "2"),
+        ("Wood", "scene.blend", "1"),
+    )
+    library.assets[1].is_dependency = True
+    library.mark_sources()
+
+    assert [source.name for _, source in library.assets_to_link("scene.blend")] == ["Wood"]
+    assert library.assets_to_update("Wood.blend") == []
+    assert library.assets_to_update("Grain.blend") == []
+
+
+def test_an_asset_its_dependency_points_back_to_is_still_a_source(filepath):
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    bpy.ops.wm.read_homefile(use_empty=True)
+    chair, seat = bpy.data.objects.new("Chair", None), bpy.data.objects.new("Seat", None)
+    chair.constraints.new("COPY_LOCATION").target = seat
+    seat.constraints.new("COPY_ROTATION").target = chair
+    chair.asset_mark()
+    for o in (chair, seat):
+        bpy.context.scene.collection.objects.link(o)
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / "Chair.blend"))
+
+    assert _sources(folder) == [("Chair.blend", "Chair")]
+
+
 def _placed_objects(filepath):
     bpy.ops.wm.open_mainfile(filepath=str(filepath))
     return [

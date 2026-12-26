@@ -105,7 +105,7 @@ class AssetLibraryDummy(PropertyGroup):
                         get_blend_data_name(asset),
                         ensure_asset_uuid(asset),
                     )
-                    new_asset_dummy.is_dependency = any(is_used_by(asset, main, users) for main in main_assets)
+                    new_asset_dummy.is_dependency = any(main != asset and is_used_by(asset, main, users) for main in main_assets)
 
     def populate(self):
         self.assets.clear()
@@ -147,13 +147,17 @@ class AssetLibraryDummy(PropertyGroup):
         """(source asset, copy) pairs: the sources held by a file that have exactly one copy elsewhere.
 
         Blender does not date assets: with several copies, nothing tells which one is the new version.
+        What an export brought along is not a new version, and an export holding such dependencies is not updated:
+        appending the new version would leave two of each in it.
         """
         pairs = []
         for asset in self.by_filepath(filepath):
             if self.source_of(asset) != asset:
                 continue
-            copies = [a for a in self.copies_of(asset) if a.filepath != filepath]
-            if len(copies) == 1:
+            copies = [a for a in self.copies_of(asset) if a.filepath != filepath and not a.is_dependency]
+            if copies and self.how_many_assets_in_filepath(filepath) > 1:
+                Logger.display(f"Not updated, '{asset.name}' was exported with its dependencies: export it again")
+            elif len(copies) == 1:
                 pairs.append((asset, copies[0]))
             elif copies:
                 files = ", ".join(copy.filepath for copy in copies)
