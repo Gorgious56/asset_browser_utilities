@@ -1,0 +1,82 @@
+# Delivery, run by hand: Actions > "Release" > Run workflow, on main.
+# Builds the extension zip and the index.json that Blender reads as a remote repository, and puts both
+# on a draft release. Users get nothing until that draft is published as the latest release.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BLENDER_VERSION: 5.2.6
+      # From https://download.blender.org/release/Blender5.2/blender-5.2.6.sha256
+      BLENDER_SHA256: cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check that the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("blender_manifest.toml", "rb"))["version"])')
+          # Releases include drafts; tags cover a version published without a release.
+          releases=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --paginate --jq '.[].name')
+          if printf '%s\n' "$releases" "$tags" | grep -xF "$version" > /dev/null; then
+            echo "::error::Version $version already has a tag or a release. Raise it in blender_manifest.toml."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # Outside the checkout, so that nothing of it ends up in the zip
+      - name: Download Blender
+        run: |
+          cd "$RUNNER_TEMP"
+          archive="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          curl -sSfLO "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/$archive"
+          echo "$BLENDER_SHA256  $archive" | sha256sum -c
+          tar xf "$archive"
+          echo "BLENDER=$PWD/blender-$BLENDER_VERSION-linux-x64/blender" >> "$GITHUB_ENV"
+
+      - name: Run the tests
+        run: '"$BLENDER" --background --factory-startup --python core/test/run.py'
+
+      - name: Build the zip and the repository index
+        run: |
+          mkdir "$RUNNER_TEMP/dist"
+          "$BLENDER" --command extension build --source-dir . --output-dir "$RUNNER_TEMP/dist"
+          "$BLENDER" --command extension server-generate --repo-dir "$RUNNER_TEMP/dist"
+
+      # server-generate writes "./<zip>", which Blender reads next to the index it was given: the
+      # "latest" one. An index cached before the next release would then ask that release for this zip.
+      - name: Point the index to this release
+        run: |
+          python3 - "$RUNNER_TEMP/dist/index.json" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$VERSION/" <<'PYTHON'
+          import json, pathlib, sys
+
+          path, base = pathlib.Path(sys.argv[1]), sys.argv[2]
+          index = json.loads(path.read_text())
+          for package in index["data"]:
+              assert package["archive_url"].startswith("./"), package["archive_url"]
+              package["archive_url"] = base + package["archive_url"][2:]
+          path.write_text(json.dumps(index, indent=2))
+          PYTHON
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" "$RUNNER_TEMP"/dist/*.zip "$RUNNER_TEMP/dist/index.json" \
+            --draft --target "$GITHUB_SHA" --title "$VERSION" --generate-notes

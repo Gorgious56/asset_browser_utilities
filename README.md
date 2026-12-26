@@ -2,11 +2,21 @@ __Requires Blender 5.2 LTS or newer.__ For Blender 4.2 to 4.5, use the [blender-
 
 ## Installation
 
-The add-on is a Blender extension.
+The add-on is a Blender extension. Add its repository once, and Blender tells you when a new release is out.
 
-1. If an earlier version is installed as a legacy add-on, remove it in `Edit > Preferences > Add-ons`. Its presets and default values are not carried over.
-2. Download the zip of a release, or build it from a copy of this repository : `blender --command extension build --source-dir . --output-dir <folder>`.
-3. In `Edit > Preferences > Get Extensions`, open the menu at the top right, choose `Install from Disk...` and pick the zip.
+1. Remove any earlier copy of the add-on: a legacy one in `Edit > Preferences > Add-ons`, one installed from a zip in `Edit > Preferences > Get Extensions`. Saved presets and default values are not carried over.
+2. In `Edit > Preferences > System > Network`, enable `Allow Online Access`.
+3. In `Edit > Preferences > Get Extensions`, open `Repositories`, press `+`, choose `Add Remote Repository`, tick `Check for Updates on Startup` and paste this URL :
+
+   ```
+   https://github.com/Gorgious56/asset_browser_utilities/releases/latest/download/index.json
+   ```
+
+4. Search for `Asset Browser Utilities` and click `Install`.
+
+Blender does not update by itself : when a new release is out it shows it in `Get Extensions`, and you click to update. Presets and default values are kept.
+
+Without online access, download the zip of a release, then in `Get Extensions` open the menu at the top right and choose `Install from Disk...`. A copy installed this way gets no update.
 
 Features removed because Blender now covers them :
 
@@ -144,3 +154,13 @@ Use the custom operation standalone
 
 ![animation](https://github.com/Gorgious56/asset_browser_utilities/assets/25156105/91f0a226-26dd-482d-af7b-8801271892a4)
 
+
+## Publishing a release
+
+For maintainers.
+
+1. Raise `version` in `blender_manifest.toml` and merge it into `main`.
+2. In the `Actions` tab, run the `Release` workflow on `main`. It runs the tests, builds the zip and `index.json`, and attaches both to a draft release.
+3. Edit the notes of the draft, then publish it as the latest release, **not** as a pre-release : Blender reads the latest release only.
+
+To withdraw a release, delete it : Blender then offers the version of the previous release that has an `index.json`.
