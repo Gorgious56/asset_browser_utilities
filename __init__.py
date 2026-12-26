@@ -11,7 +11,7 @@ bl_info = {
     "location": "",
     "warning": "",
     "category": "Import-Export",
-    "doc_url": "https://github.com/Gorgious56/asset_browser_utilities/blob/master/README.md",
+    "doc_url": "https://github.com/Gorgious56/asset_browser_utilities/blob/main/README.md",
 }
 
 
