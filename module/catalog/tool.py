@@ -142,12 +142,6 @@ class CatalogsHelper:
                 continue
             yield line
 
-    def catalog_line_from_uuid(self, uuid):
-        for line in self.iterate_over_catalogs():
-            this_uuid, _, _ = self.catalog_info_from_line(line)
-            if this_uuid == uuid:
-                return line
-
     def remove_catalog_by_uuid(self, uuid):
         lines = list(read_lines_sequentially(self.catalog_filepath))
         with open(self.catalog_filepath, "w", encoding="utf-8") as catalog_file:

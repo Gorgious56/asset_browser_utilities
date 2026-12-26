@@ -4,10 +4,6 @@ from asset_browser_utilities.core.library.tool import iterate_over_all_container
 from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
 
 
-def ensure_object_is_not_asset(obj):
-    obj.asset_clear()
-
-
 def is_asset(obj):
     return obj.asset_data is not None
 

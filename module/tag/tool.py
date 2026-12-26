@@ -24,12 +24,6 @@ def has_asset_tag_uuid(asset):
             return tag
 
 
-def has_asset_tag(asset, tag_name):
-    for tag in asset.asset_data.tags:
-        if tag.name == tag_name:
-            return tag
-
-
 def set_new_asset_uuid_tag(asset, uuid=None):
     return asset.asset_data.tags.new(get_asset_tag_uuid_name(uuid))
 
