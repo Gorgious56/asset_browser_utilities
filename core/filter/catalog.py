@@ -1,6 +1,7 @@
 from bpy.types import PropertyGroup
 from bpy.props import EnumProperty, BoolProperty, StringProperty
 
+from asset_browser_utilities.core.tool import keep_strings
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper
 
 
@@ -11,13 +12,15 @@ def update_uuid(self, context):
 
 
 class FilterCatalog(PropertyGroup):
+    NOT_COPIED = ("allow", "catalog_filepath")
+
     active: BoolProperty(default=False, name="Filter By Catalog")
     allow: BoolProperty(default=False)
     unassigned: BoolProperty(default=False)
     from_current_file: BoolProperty(default=False)
-    catalog_from_definition: EnumProperty(items=CatalogsHelper.get_catalogs, name="Catalog", update=update_uuid)
+    catalog_from_definition: EnumProperty(items=keep_strings(CatalogsHelper.get_catalogs), name="Catalog", update=update_uuid)
     catalog_from_current_file: EnumProperty(
-        items=CatalogsHelper.get_catalogs_from_assets_in_current_file,
+        items=keep_strings(CatalogsHelper.get_catalogs_from_assets_in_current_file),
         name="Catalog",
         update=update_uuid,
         options={"SKIP_SAVE"},  # Means nothing in another file
@@ -37,6 +40,13 @@ class FilterCatalog(PropertyGroup):
     def catalog_attribute(self):
         return "catalog_from_current_file" if self.from_current_file else "catalog_from_definition"
 
+    def keep_choice(self):
+        """Write down the catalog that the list shows. Picking it writes it too, but the list may be left as it is, and
+        the processes only get what is written. One already written stays: it may come from a preset made for a catalog
+        that this library does not have, and then nothing matches."""
+        if not self.catalog_uuid and self.catalog:
+            self.catalog_uuid = self.catalog
+
     def draw_filepath(self, layout):
         layout.prop(self, "catalog_filepath", icon="FILEBROWSER")
 
@@ -44,7 +54,8 @@ class FilterCatalog(PropertyGroup):
         if draw_filter:
             layout = layout.box()
             layout.prop(self, "active", icon="FILTER")
-        if self.active:
+        # Without the toggle, the choice of a catalog is the operation itself: it cannot be turned off
+        if self.active or not draw_filter:
             layout.prop(self, "unassigned", text="Only Assets with no Catalog", toggle=True)
             if self.unassigned:
                 return

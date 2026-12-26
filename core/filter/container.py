@@ -82,7 +82,7 @@ class AssetContainer:
                     items.pop(i)
 
     def filter_by_selection(self, filter_selection):
-        if not filter_selection.active:
+        if not filter_selection.is_applied:
             return
         selected_ids = set()
         is_library_current_file = get_from_cache(LibraryExportSettings).source == LibraryType.FileCurrent.value

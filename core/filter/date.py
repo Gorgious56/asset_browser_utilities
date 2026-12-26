@@ -50,7 +50,9 @@ class DateTime(PropertyGroup):
     second: IntProperty(min=0, max=59, default=datetime.now().second)
 
     def to_datetime(self):
-        return datetime(self.year, self.month, self.day, self.hour, self.minute, self.second)
+        # The day field goes up to 31 whatever the month
+        day = min(self.day, calendar.monthrange(self.year, self.month)[1])
+        return datetime(self.year, self.month, day, self.hour, self.minute, self.second)
 
     def __repr__(self) -> str:
         return self.name + " " + self.to_datetime.__repr__()

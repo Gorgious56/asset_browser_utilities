@@ -1,7 +1,4 @@
-import sys
-import time
-import numpy as np
-from asset_browser_utilities.core.log.logger import Logger
+from asset_browser_utilities.module.material.tool import get_all_materials_used_by_assets
 import bpy
 
 
@@ -9,27 +6,18 @@ INTERVAL_PREVIEW = 0.05
 
 
 def ensure_diffuse_texture_is_selected(asset):
-    if getattr(asset, "data", None) is None or not hasattr(asset.data, "materials"):
-        return
-    for mat in asset.data.materials:
-        if mat.use_nodes:
-            nodes = mat.node_tree.nodes
-            output_node = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
-            surface_input = output_node.inputs["Surface"]
-            if surface_input.links:
-                shader = surface_input.links[0].from_node
-                shader_inputs = shader.inputs
-                links = None
-                try:
-                    links = shader_inputs["Base Color"].links
-                except KeyError:
-                    try:
-                        links = shader_inputs["Color"].links
-                    except KeyError:
-                        pass
-                if links:
-                    diffuse_texture_node = links[0].from_node
-                    nodes.active = diffuse_texture_node
+    """Make the texture of the color the active node of each material, so that the preview shows it."""
+    for material in get_all_materials_used_by_assets([asset]):
+        if not material.use_nodes:
+            continue
+        nodes = material.node_tree.nodes
+        output_node = next((n for n in nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if output_node is None or not output_node.inputs["Surface"].links:
+            continue
+        shader_inputs = output_node.inputs["Surface"].links[0].from_node.inputs
+        color = shader_inputs.get("Base Color") or shader_inputs.get("Color")
+        if color is not None and color.links:
+            nodes.active = color.links[0].from_node
 
 
 def can_preview_be_generated(asset):

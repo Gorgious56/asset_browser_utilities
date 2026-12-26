@@ -63,6 +63,8 @@ def get_object_types():
 
 
 class FilterTypes(PropertyGroup):
+    NOT_COPIED = ("allow",)
+
     allow: BoolProperty(default=True)
     types_global_filter: BoolProperty(default=False, name="Filter By Type")
     types: EnumProperty(

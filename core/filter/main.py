@@ -17,8 +17,6 @@ from asset_browser_utilities.core.filter.type import (
     get_types,
 )
 
-from asset_browser_utilities.core.tool import copy_simple_property_group
-
 from asset_browser_utilities.core.cache.tool import get_from_cache
 
 from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
@@ -88,11 +86,14 @@ class AssetFilterSettings(PropertyGroup):
                 self.filter_name.value,
                 self.filter_name.case_sensitive,
             )
-        if self.filter_selection.active:
+        if self.filter_selection.is_applied:
             asset_container.filter_by_selection(self.filter_selection)
         return list(asset_container.all_assets)
 
     def draw(self, layout, context):
+        if not (self.filter_selection.allow or self.filter_types.allow or self.filter_name.allow):
+            if not self.filter_assets.only_assets:
+                return  # Nothing to offer: no empty box
         box = layout.box()
         self.filter_selection.draw(box)
         self.filter_types.draw(box)
@@ -104,14 +105,6 @@ class AssetFilterSettings(PropertyGroup):
             self.filter_author.draw(box, context)
             self.filter_license.draw(box, context)
             self.filter_copyright.draw(box, context)
-
-    def copy_from(self, source):
-        copy_simple_property_group(source, self)
-        copy_simple_property_group(source.filter_assets, self.filter_assets)
-        copy_simple_property_group(source.filter_types, self.filter_types)
-        copy_simple_property_group(source.filter_name, self.filter_name)
-        copy_simple_property_group(source.filter_selection, self.filter_selection)
-        copy_simple_property_group(source.filter_catalog, self.filter_catalog)
 
     @staticmethod
     def are_objects_filtered():

@@ -3,6 +3,8 @@ from bpy.props import StringProperty, BoolProperty
 
 
 class FilterCopyright(PropertyGroup):
+    NOT_COPIED = ("allow",)
+
     active: BoolProperty(default=False)  # type: ignore
     name: StringProperty(name="Name", default="")  # type: ignore
 

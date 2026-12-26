@@ -3,6 +3,7 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, StringProperty
 
+from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
@@ -52,4 +53,12 @@ class ABU_OT_node_tree_replace(Operator, BatchFolderOperator):
     operator_settings: PointerProperty(type=NodeTreeReplaceOperatorProperties)
 
     def invoke(self, context, event):
-        return self._invoke(context, filter_assets=False)
+        return self._invoke_without_asset_filters(context)
+
+    def get_refusal(self):
+        op_props = get_from_cache(NodeTreeReplaceOperatorProperties)
+        if not op_props.node_tree_old or not op_props.node_tree_new:
+            return "Choose the two node trees first"
+        if op_props.node_tree_old == op_props.node_tree_new:
+            return "Choose two different node trees"
+        return super().get_refusal()

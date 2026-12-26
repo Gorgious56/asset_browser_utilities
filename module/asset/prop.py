@@ -39,7 +39,6 @@ class SelectedAssetRepresentations(PropertyGroup):
         if asset_representation is None:
             self.active_index = -1
         else:
-            i = 0  # Keep this to avoid unbound reference assignment
             for i, selected_asset_representation in enumerate(self.assets):
                 if (
                     selected_asset_representation.full_library_path == asset_representation.full_library_path
@@ -50,7 +49,7 @@ class SelectedAssetRepresentations(PropertyGroup):
                     break
             else:
                 self.add_asset(asset_representation)
-                self.active_index = i + 1
+                self.active_index = len(self.assets) - 1
 
     @property
     def active_asset(self):

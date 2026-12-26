@@ -85,4 +85,4 @@ class ABU_OT_asset_mark(Operator, BatchFolderOperator):
     ui_library = LibraryType.FileCurrent.value
 
     def invoke(self, context, event):
-        return self._invoke(context, filter_selection=False)
+        return self._invoke(context, filter_type=False, filter_selection=False)

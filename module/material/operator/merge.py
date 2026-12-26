@@ -8,6 +8,7 @@ from asset_browser_utilities.module.material.tool import (
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, BoolProperty, StringProperty
 
+from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
@@ -63,4 +64,13 @@ class ABU_OT_material_merge(Operator, BatchFolderOperator):
     operator_settings: PointerProperty(type=MaterialMergeOperatorProperties)
 
     def invoke(self, context, event):
-        return self._invoke(context, filter_assets=True)
+        return self._invoke_without_asset_filters(context)
+
+    def get_refusal(self):
+        op_props = get_from_cache(MaterialMergeOperatorProperties)
+        if not op_props.execute_all:
+            if not op_props.material_name:
+                return "Choose a base material first"
+            if self.runs_in_current_file() and op_props.material_name not in bpy.data.materials:
+                return f"No material named '{op_props.material_name}' in this file"
+        return super().get_refusal()

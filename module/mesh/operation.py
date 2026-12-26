@@ -3,6 +3,8 @@ from asset_browser_utilities.core.operator.prop import ObjectMeshFilteredOperati
 
 
 def decimate(obj, tris, apply):
+    if not obj.data.polygons:
+        return  # Nothing to reduce, and no ratio to compute
     mod_name = "ABU_DECIMATE"
     mod = obj.modifiers.new(type="DECIMATE", name=mod_name)
     mod.ratio = tris / len(obj.data.polygons)

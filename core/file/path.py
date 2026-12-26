@@ -24,7 +24,7 @@ def open_file_if_different_from_current(filepath: str):
 
 
 def read_lines_sequentially(filepath):
-    with open(filepath) as file:
+    with open(filepath, encoding="utf-8") as file:
         while True:
             try:
                 yield next(file)

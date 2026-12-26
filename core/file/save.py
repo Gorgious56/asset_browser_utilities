@@ -23,9 +23,21 @@ def sanitize_filepath(filepath, replace_with="_"):
     return str(filepath_pathlib.with_stem(sanitize_stem(filepath_pathlib.stem, replace_with)))
 
 
+def sanitize_file_name(name, replace_with="_"):
+    """Replace what a file name cannot hold. Unlike sanitize_filepath, accents and spaces stay."""
+    for character in '/\\:|"!?<>*':
+        name = name.replace(character, replace_with)
+    return name
+
+
 def switch_to_asset_workspace():
     if "Asset" in bpy.data.workspaces:
         bpy.context.window.workspace = bpy.data.workspaces["Asset"]
+
+
+def open_empty_file():
+    """Start a file without the camera, cube and light of the startup file."""
+    bpy.ops.wm.read_homefile(use_empty=True)
 
 
 def create_new_file_and_set_as_current(filepath, should_switch_to_asset_workspace=False):

@@ -56,7 +56,8 @@ class ABU_OT_catalog_move_from_a_to_b(Operator, BatchFolderOperator):
     def invoke(self, context, event):
         return self._invoke(context, filter_assets=True)
 
-    def get_missing_choice(self):
+    def get_refusal(self):
         op_props = get_from_cache(CatalogMoveFromAToBOperatorProperties)
         if not op_props.catalog_from.catalog or not op_props.catalog_to.catalog:
-            return "the two catalogs"
+            return "Choose the two catalogs first"
+        return super().get_refusal()

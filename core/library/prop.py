@@ -2,7 +2,7 @@ from enum import Enum
 from pathlib import Path
 from asset_browser_utilities.core.prop import StringPropertyCollection
 
-from asset_browser_utilities.core.tool import copy_simple_property_group
+from asset_browser_utilities.core.tool import keep_strings
 
 from asset_browser_utilities.core.cache.tool import get_from_cache
 
@@ -43,9 +43,7 @@ EXTERNAL_LIBRARY_TYPES = (
 
 
 def get_user_libraries(self, context):
-    # Blender does not copy these strings: without this reference, a path with an accent turns into random characters
-    get_user_libraries.items = [(a_l.path, a_l.name, "") for a_l in context.preferences.filepaths.asset_libraries]
-    return get_user_libraries.items
+    return [(a_l.path, a_l.name, "") for a_l in context.preferences.filepaths.asset_libraries]
 
 
 class CatalogExportSettings(PropertyGroup):
@@ -56,7 +54,7 @@ class LibraryExportSettings(PropertyGroup):
     source: EnumProperty(items=[(l_t.value,) * 3 for l_t in LibraryType])
     library_user_path: EnumProperty(
         name="User Library",
-        items=get_user_libraries,
+        items=keep_strings(get_user_libraries),
     )
     recursive: BoolProperty(
         default=True,
@@ -119,9 +117,6 @@ class LibraryExportSettings(PropertyGroup):
                 self.draw_asset_library(layout)
         if self.remove_backup_allow:
             layout.prop(self, "remove_backup", icon="TRASH")
-
-    def copy_from(self, other):
-        copy_simple_property_group(other, self)
 
     def filter_files_by_name(self, files):
         return [f for f in files if get_from_cache(LibraryExportSettings).filter_files_names.filter(f.stem)]

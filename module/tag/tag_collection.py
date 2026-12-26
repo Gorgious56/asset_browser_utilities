@@ -4,8 +4,7 @@ from bpy.props import BoolProperty, IntProperty, CollectionProperty, EnumPropert
 
 
 class TagName(PropertyGroup):
-    def is_empty(self):
-        return self.name == ""
+    pass
 
 
 def set_shown_tags(self, value):
@@ -29,10 +28,18 @@ class TagCollection(PropertyGroup):
         ),
         get=lambda self: 0,  # Always "NONE": the + and - buttons only trigger the setter
         set=set_shown_tags,
+        options={"SKIP_SAVE"},  # A button, not a setting
     )
 
     remove_all: BoolProperty(name="Remove All", default=False)
     add: BoolProperty()
+
+    NOT_COPIED = ("add",)
+
+    @property
+    def removes_all(self):
+        """The two dialogs share "Remove All", which only means something when removing."""
+        return not self.add and self.remove_all
 
     def init(self, tags: int = 10):
         # We semi-hardcode number of tags here
@@ -51,9 +58,9 @@ class TagCollection(PropertyGroup):
         row.prop_enum(self, "tag_internal", value="+", icon="ADD", text="")
         row.prop_enum(self, "tag_internal", value="-", icon="REMOVE", text="")
         if not self.add:
-            row.enabled = not self.remove_all
+            row.enabled = not self.removes_all
             split.prop(self, "remove_all", toggle=True, icon="TRASH")
-        if not self.remove_all:
+        if not self.removes_all:
             col = box.column(align=True)
             for i, tag in enumerate(self.items):
                 if i < self.shown_tags:
