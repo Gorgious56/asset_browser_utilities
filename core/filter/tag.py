@@ -1,6 +1,6 @@
 from bpy.types import PropertyGroup
 from bpy.props import PointerProperty, BoolProperty, EnumProperty
-from asset_browser_utilities.module.tag.tag_collection import TagCollection
+from ...module.tag.tag_collection import TagCollection
 
 
 class FilterTag(PropertyGroup):

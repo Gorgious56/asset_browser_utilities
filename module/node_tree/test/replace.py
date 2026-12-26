@@ -1,7 +1,7 @@
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.node_tree.operator.replace import NodeTreeReplaceOperatorProperties
+from ....core.test.prop import TestOperator
+from ..operator.replace import NodeTreeReplaceOperatorProperties
 
 
 def test_replacing_gn_tree_A_with_gn_tree_B_in_object_modifier(filepath):

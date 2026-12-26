@@ -4,13 +4,13 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
-from asset_browser_utilities.core.cache.tool import get_current_operator_properties, get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
-from asset_browser_utilities.module.catalog.usage import get_catalog_ids_used_under
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.cache.tool import get_current_operator_properties, get_from_cache
+from ....core.filter.main import AssetFilterSettings
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.log.logger import Logger
+from ..tool import CatalogsHelper
+from ..usage import get_catalog_ids_used_under
 
 
 def remove_empty_catalogs(catalog_filepath):

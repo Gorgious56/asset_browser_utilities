@@ -1,9 +1,9 @@
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, StringProperty, IntProperty, BoolProperty
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.tag.smart_tag import SmartTag, apply_smart_tag
+from ..smart_tag import SmartTag, apply_smart_tag
 
 
 class TagAddSmartOperatorProperties(PropertyGroup, BaseOperatorProps):

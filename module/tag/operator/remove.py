@@ -1,9 +1,9 @@
 from bpy.types import Operator
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
+from ....core.operator.tool import BatchFolderOperator
 
-from asset_browser_utilities.module.tag.tool import TagAddOrRemoveOperatorProperties
+from ..tool import TagAddOrRemoveOperatorProperties
 
 
 class ABU_OT_tag_remove(Operator, BatchFolderOperator):

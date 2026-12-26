@@ -4,12 +4,13 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.run_settings import save_run_settings
-from asset_browser_utilities.core.console import execute_on_file
-from asset_browser_utilities.core.console.builder import build_blender_command
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.preferences.tool import get_preferences
-from asset_browser_utilities.core.process.queue import ProcessQueue
+from ..cache.run_settings import save_run_settings
+from ..console import execute_on_file
+from ..console.builder import build_blender_command
+from ..log.logger import Logger
+from ..package import ADDON_PACKAGE
+from ..preferences.tool import get_preferences
+from .queue import ProcessQueue
 
 UPDATE_INTERVAL = 0.1  # Seconds
 
@@ -35,6 +36,7 @@ class Batch:
                         file_index=index,
                         filepath=file,
                         settings=settings_filepath,
+                        addon=ADDON_PACKAGE,
                     ),
                 )
                 for index, file in enumerate(files)

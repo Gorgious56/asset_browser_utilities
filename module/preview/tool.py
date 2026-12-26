@@ -1,4 +1,4 @@
-from asset_browser_utilities.module.material.tool import get_all_materials_used_by_assets
+from ..material.tool import get_all_materials_used_by_assets
 import bpy
 
 

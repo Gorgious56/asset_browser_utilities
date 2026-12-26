@@ -1,6 +1,6 @@
 from pathlib import Path
-from asset_browser_utilities.core.operator.prop import ObjectFilteredOperation
-from asset_browser_utilities.core.tool import name_without_duplicate_suffix
+from ...core.operator.prop import ObjectFilteredOperation
+from ...core.tool import name_without_duplicate_suffix
 import bpy
 
 

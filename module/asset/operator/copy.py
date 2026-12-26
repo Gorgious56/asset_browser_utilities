@@ -2,14 +2,14 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryType
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.cache.tool import get_from_cache
+from ....core.filter.main import AssetFilterSettings
+from ....core.library.prop import LibraryType
+from ....core.log.logger import Logger
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
-from asset_browser_utilities.module.tag.prop import ASSET_TAG_UUID_PREFIX
+from ..prop import SelectedAssetRepresentations
+from ...tag.prop import ASSET_TAG_UUID_PREFIX
 
 
 class AssetDataCopyOperatorProperties(PropertyGroup, BaseOperatorProps):

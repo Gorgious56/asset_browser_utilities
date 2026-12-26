@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from asset_browser_utilities.module.catalog.tree import catalog_tree_of
+from ..tree import catalog_tree_of
 
 
 def test_the_catalog_of_a_file_mirrors_its_folders(filepath):

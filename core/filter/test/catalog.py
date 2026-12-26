@@ -2,11 +2,11 @@
 # Structural cause: fixed at core/filter/catalog.py::FilterCatalog.keep_choice
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ...cache.tool import get_from_cache
+from ..main import AssetFilterSettings
+from ...test.prop import TestOperator
+from ....module.author.set import AuthorSetOperatorProperties
+from ....module.catalog.tool import CatalogsHelper
 
 
 def test_the_catalog_shown_is_the_one_that_filters(filepath):

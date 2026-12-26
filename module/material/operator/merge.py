@@ -1,16 +1,16 @@
 import bpy
 
-from asset_browser_utilities.core.tool import name_without_duplicate_suffix
-from asset_browser_utilities.module.material.tool import (
+from ....core.tool import name_without_duplicate_suffix
+from ..tool import (
     get_all_materials_without_trailing_numbers,
     search_material_names,
 )
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, BoolProperty, StringProperty
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.cache.tool import get_from_cache
+from ....core.log.logger import Logger
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 
 class MaterialMergeOperatorProperties(PropertyGroup, BaseOperatorProps):

@@ -1,5 +1,5 @@
 import bpy.types  # Do not remove even if it seems unused
-from asset_browser_utilities.core.library.prop import LibraryType
+from ...library.prop import LibraryType
 
 
 class ABUOperatorsMenu:

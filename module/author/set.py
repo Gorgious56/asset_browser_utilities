@@ -1,10 +1,10 @@
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, StringProperty
 
-from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.file.path import get_current_file_path
+from ...core.library.prop import EXTERNAL_LIBRARY_TYPES
+from ...core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ...core.log.logger import Logger
+from ...core.file.path import get_current_file_path
 
 
 class AuthorSetOperatorProperties(PropertyGroup, BaseOperatorProps):

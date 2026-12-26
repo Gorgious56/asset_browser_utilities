@@ -1,5 +1,5 @@
 import bpy
-from asset_browser_utilities.core.operator.prop import ObjectMeshFilteredOperation
+from ...core.operator.prop import ObjectMeshFilteredOperation
 
 
 def decimate(obj, tris, apply):

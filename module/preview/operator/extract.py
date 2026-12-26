@@ -8,15 +8,15 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import BoolProperty, PointerProperty, StringProperty
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.file.save import sanitize_file_name
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.library.tool import get_directory_name
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
-from asset_browser_utilities.core.library.reader import assets_of_blend_file
+from ....core.cache.tool import get_from_cache
+from ....core.file.save import sanitize_file_name
+from ....core.log.logger import Logger
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.library.tool import get_directory_name
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.library.reader import assets_of_blend_file
 
-from asset_browser_utilities.module.preview.tool import create_image
+from ..tool import create_image
 
 
 MAX_STEM_BYTES = 200  # A file system stops a name at 255 bytes, the extension included

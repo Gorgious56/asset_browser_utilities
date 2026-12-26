@@ -5,10 +5,10 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.preview.operator.extract import PreviewExtractOperatorProperties
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.test.prop import TestOperator
+from ..operator.extract import PreviewExtractOperatorProperties
 
 
 def _save_with_previews(filepath, *material_names):

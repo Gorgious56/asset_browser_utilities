@@ -2,8 +2,8 @@
 # Structural cause: fixed at module/material/operator/merge.py::MaterialMergeOperatorProperties
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.material.operator.merge import MaterialMergeOperatorProperties
+from ....core.test.prop import TestOperator
+from ..operator.merge import MaterialMergeOperatorProperties
 
 
 def _add_material_with_duplicate(name):

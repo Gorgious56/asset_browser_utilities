@@ -1,11 +1,12 @@
 from bpy.types import AddonPreferences
 from bpy.props import PointerProperty, BoolProperty, CollectionProperty, IntProperty
 
-from asset_browser_utilities.core.cache.prop import Cache
+from ..cache.prop import Cache
+from ..package import ADDON_PACKAGE
 
 
 class AssetBrowserUtilitiesAddonPreferences(AddonPreferences):
-    bl_idname = "asset_browser_utilities"
+    bl_idname = ADDON_PACKAGE
 
     cache: PointerProperty(type=Cache, options={"HIDDEN"})
     defaults: PointerProperty(type=Cache)

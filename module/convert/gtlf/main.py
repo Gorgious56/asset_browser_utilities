@@ -5,17 +5,17 @@ from mathutils import Matrix, Vector
 from bpy.props import StringProperty, BoolProperty, IntProperty, FloatProperty, EnumProperty
 from bpy.types import Operator
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
-from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES, LibraryExportSettings
-from asset_browser_utilities.core.log.logger import Logger
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.library.prop import EXTERNAL_LIBRARY_TYPES, LibraryExportSettings
+from ....core.log.logger import Logger
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, StringProperty
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.file.save import open_empty_file, save_file_as
+from ....core.operator.tool import BatchFolderOperator
+from ....core.cache.tool import get_from_cache
+from ....core.file.save import open_empty_file, save_file_as
 
-from asset_browser_utilities.module.convert.gtlf.tool import MODEL_EXTENSIONS, blend_path_for_model, models_of_folder
+from .tool import MODEL_EXTENSIONS, blend_path_for_model, models_of_folder
 
 
 import_ops_from_file_extension = {

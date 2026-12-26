@@ -5,10 +5,10 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import CatalogExportSettings
-from asset_browser_utilities.core.preferences.tool import get_preferences
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ...cache.tool import get_from_cache
+from ...library.prop import CatalogExportSettings
+from ...preferences.tool import get_preferences
+from ....module.catalog.tool import CatalogsHelper
 
 
 def test_a_new_preset_has_a_field_to_type_a_tag_and_offers_a_catalog(filepath):

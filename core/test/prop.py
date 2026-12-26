@@ -4,10 +4,10 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
+from ..cache.tool import get_from_cache
+from ..filter.main import AssetFilterSettings
+from ..library.prop import LibraryExportSettings, LibraryType
+from ..operator.prop import CurrentOperatorProperty
 
 
 class TestOperator:

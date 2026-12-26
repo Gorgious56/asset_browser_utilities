@@ -5,15 +5,15 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.run_settings import load_run_settings, save_run_settings
-from asset_browser_utilities.core.cache.tool import get_current_operator_properties, get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryExportSettings
-from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
-from asset_browser_utilities.module.catalog.test.tool import CATALOG_TO_UUID
-from asset_browser_utilities.module.custom_operation.operator.operation_custom import OperationCustomOperatorProperties
+from ..run_settings import load_run_settings, save_run_settings
+from ..tool import get_current_operator_properties, get_from_cache
+from ...filter.main import AssetFilterSettings
+from ...library.prop import LibraryExportSettings
+from ...operator.prop import CurrentOperatorProperty
+from ...test.prop import TestOperator
+from ....module.author.set import AuthorSetOperatorProperties
+from ....module.catalog.test.tool import CATALOG_TO_UUID
+from ....module.custom_operation.operator.operation_custom import OperationCustomOperatorProperties
 
 
 def _replace_libraries(names_and_paths):

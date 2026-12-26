@@ -2,10 +2,10 @@
 # Structural cause: fixed at module/catalog/operator/remove_empty.py::ABU_OT_catalog_remove_empty
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.module.catalog.test.tool import make_library
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from .tool import make_library
+from ..tool import CatalogsHelper
 
 
 def test_removing_empty_catalogs_of_an_external_folder_keeps_the_used_ones(filepath):

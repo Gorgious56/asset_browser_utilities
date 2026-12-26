@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import bpy
 
-from asset_browser_utilities.module.asset.test.tool import roughness_of, save_with_materials
-from asset_browser_utilities.module.library.link.tool import replace_with_asset_dummy
+from ...asset.test.tool import roughness_of, save_with_materials
+from ..link.tool import replace_with_asset_dummy
 
 
 def test_replacing_an_asset_with_a_renamed_one_gives_it_to_the_users_of_the_old_one(filepath):

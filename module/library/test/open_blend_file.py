@@ -5,7 +5,7 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.module.library.operator.open_blend_file import get_openable_blend_file
+from ..operator.open_blend_file import get_openable_blend_file
 
 
 def _current_file_in_new_folder():

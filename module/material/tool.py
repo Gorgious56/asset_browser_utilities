@@ -1,5 +1,5 @@
 import bpy
-from asset_browser_utilities.core.tool import name_without_duplicate_suffix
+from ...core.tool import name_without_duplicate_suffix
 
 
 def search_material_names(self, context, edit_text):

@@ -5,12 +5,12 @@ import tempfile
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
-from asset_browser_utilities.core.process.batch import get_running_batch
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
+from ...cache.tool import get_from_cache
+from ...library.prop import LibraryExportSettings, LibraryType
+from ..tool import BatchFolderOperator
+from ...process.batch import get_running_batch
+from ...test.prop import TestOperator
+from ....module.author.set import AuthorSetOperatorProperties
 
 
 def test_an_operation_on_the_current_file_finishes_at_once(filepath):

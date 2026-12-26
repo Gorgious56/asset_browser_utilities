@@ -5,20 +5,20 @@ import bpy
 from bpy.types import PropertyGroup
 from bpy.props import BoolProperty, StringProperty, CollectionProperty, PointerProperty
 
-from asset_browser_utilities.core.prop import AnyID
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.file.save import sanitize_stem
-from asset_browser_utilities.core.library.prop import LibraryExportSettings
-from asset_browser_utilities.core.library.tool import (
+from ....core.prop import AnyID
+from ....core.log.logger import Logger
+from ....core.cache.tool import get_from_cache
+from ....core.file.save import sanitize_stem
+from ....core.library.prop import LibraryExportSettings
+from ....core.library.tool import (
     get_directory_name,
     get_blend_data_name,
     get_files_in_folder,
 )
-from asset_browser_utilities.core.filter.type import get_types
-from asset_browser_utilities.core.library.reader import assets_and_users_of_blend_file, is_used_by
+from ....core.filter.type import get_types
+from ....core.library.reader import assets_and_users_of_blend_file, is_used_by
 
-from asset_browser_utilities.module.library.tool import ensure_asset_uuid
+from ..tool import ensure_asset_uuid
 
 
 def identity(asset):

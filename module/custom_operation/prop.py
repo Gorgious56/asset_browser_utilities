@@ -7,7 +7,7 @@ from bpy.props import (
     IntProperty,
     StringProperty,
 )
-from asset_browser_utilities.core.tool import keep_strings
+from ...core.tool import keep_strings
 from .tool import get_available_operations, get_enum_items
 
 

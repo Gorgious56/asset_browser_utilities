@@ -8,13 +8,13 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.console.builder import build_blender_command
-from asset_browser_utilities.core.library.reader import assets_of_blend_file
-from asset_browser_utilities.core.process.batch import start_batch
-from asset_browser_utilities.core.test.process import TIMEOUT, can_start_blender, wait_for_batch
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
+from ...cache.tool import get_from_cache
+from ...console.builder import build_blender_command
+from ...library.reader import assets_of_blend_file
+from ..batch import start_batch
+from ...test.process import TIMEOUT, can_start_blender, wait_for_batch
+from ...test.prop import TestOperator
+from ....module.author.set import AuthorSetOperatorProperties
 
 def _get_authors(filepath):
     with assets_of_blend_file(filepath) as assets:

@@ -5,9 +5,9 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.preview.operator.extract import PreviewExtractOperatorProperties
-from asset_browser_utilities.module.preview.tool import ensure_diffuse_texture_is_selected
+from ....core.test.prop import TestOperator
+from ..operator.extract import PreviewExtractOperatorProperties
+from ..tool import ensure_diffuse_texture_is_selected
 
 
 def test_an_image_of_the_same_name_does_not_rename_the_preview(filepath):

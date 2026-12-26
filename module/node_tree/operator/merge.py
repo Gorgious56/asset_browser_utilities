@@ -2,12 +2,12 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, BoolProperty, StringProperty
 
-from asset_browser_utilities.core.tool import name_without_duplicate_suffix
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.tool import name_without_duplicate_suffix
+from ....core.cache.tool import get_from_cache
+from ....core.log.logger import Logger
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.node_tree.tool import (
+from ..tool import (
     get_all_node_trees_by_type,
     get_node_tree_names,
     get_node_tree_names_with_duplicates,

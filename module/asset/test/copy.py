@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import bpy
 
-from asset_browser_utilities.core.filter.container import get_all_assets_in_file
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.operator.copy import AssetDataCopyOperatorProperties
-from asset_browser_utilities.module.asset.tool import get_selected_assets_cache
+from ....core.filter.container import get_all_assets_in_file
+from ....core.test.prop import TestOperator
+from ..operator.copy import AssetDataCopyOperatorProperties
+from ..tool import get_selected_assets_cache
 
 
 def assert_that_two_assets_data_share_the_same_property(a, b, prop_name):

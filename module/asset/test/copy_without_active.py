@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import bpy
 
-from asset_browser_utilities.core.test.dialog import assert_refused
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.operator.copy import AssetDataCopyOperatorProperties
-from asset_browser_utilities.module.asset.tool import get_selected_assets_cache
+from ....core.test.dialog import assert_refused
+from ....core.test.prop import TestOperator
+from ..operator.copy import AssetDataCopyOperatorProperties
+from ..tool import get_selected_assets_cache
 
 
 def test_copying_without_an_active_asset_is_refused(filepath):

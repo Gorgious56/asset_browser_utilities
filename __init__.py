@@ -2,21 +2,8 @@
 # Backup your files. No result guaranteed whatsoever.
 
 
-bl_info = {
-    "name": "Asset Browser Utilities ",
-    "author": "Gorgious",
-    "description": "Asset Browser QOL tools and batch operations",
-    "blender": (5, 2, 0),
-    "version": (0, 3, 0),
-    "location": "",
-    "warning": "",
-    "category": "Import-Export",
-    "doc_url": "https://github.com/Gorgious56/asset_browser_utilities/blob/main/README.md",
-}
-
-
 from . import auto_load
-from asset_browser_utilities.core.cache.prop import Cache
+from .core.cache.prop import Cache
 
 
 def register():

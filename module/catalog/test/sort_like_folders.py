@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.library.reader import assets_of_blend_file
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
-from asset_browser_utilities.core.test.process import can_start_blender, wait_for_batch
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.sort_like_folders import CatalogSortLikeFoldersOperatorProperties
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.library.reader import assets_of_blend_file
+from ....core.operator.tool import BatchFolderOperator
+from ....core.test.process import can_start_blender, wait_for_batch
+from ....core.test.prop import TestOperator
+from ..operator.sort_like_folders import CatalogSortLikeFoldersOperatorProperties
+from ..tool import CatalogsHelper
 
 
 def _save_material_asset(filepath):

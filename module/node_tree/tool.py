@@ -1,4 +1,4 @@
-from asset_browser_utilities.core.tool import name_without_duplicate_suffix
+from ...core.tool import name_without_duplicate_suffix
 import bpy
 
 

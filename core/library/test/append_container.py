@@ -5,7 +5,7 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.library.tool import (
+from ..tool import (
     append_asset,
     get_blend_data_name,
     get_blend_data_name_from_directory,

@@ -2,10 +2,10 @@
 # Structural cause: fixed at module/catalog/operator/remove_empty.py::remove_empty_catalogs
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.remove_empty import CatalogRemoveEmptyOperatorProperties
-from asset_browser_utilities.module.catalog.test.tool import make_library
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper, all_catalogs
+from ....core.test.prop import TestOperator
+from ..operator.remove_empty import CatalogRemoveEmptyOperatorProperties
+from .tool import make_library
+from ..tool import CatalogsHelper, all_catalogs
 
 
 def test_removing_empty_catalogs_keeps_those_used_by_other_files_of_the_library(filepath):

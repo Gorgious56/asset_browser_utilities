@@ -1,9 +1,9 @@
 import bpy
 
-from asset_browser_utilities.core.library.tool import link_asset, append_asset, get_blend_data_name_from_directory
-from asset_browser_utilities.core.log.logger import Logger
+from ....core.library.tool import link_asset, append_asset, get_blend_data_name_from_directory
+from ....core.log.logger import Logger
 
-from asset_browser_utilities.module.library.tool import ensure_asset_uuid
+from ..tool import ensure_asset_uuid
 
 PLACEMENT_ATTRIBUTES = (
     "parent",

@@ -1,6 +1,6 @@
 import bpy
 
-from asset_browser_utilities.module.asset.tool import is_asset
+from ..tool import is_asset
 
 
 def all_ids():

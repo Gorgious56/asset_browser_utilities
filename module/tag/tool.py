@@ -1,13 +1,13 @@
 from bpy.types import PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.filter.name import FilterName
-from asset_browser_utilities.core.tool import generate_uuid
-from asset_browser_utilities.core.operator.tool import BaseOperatorProps
-from asset_browser_utilities.core.log.logger import Logger
+from ...core.filter.name import FilterName
+from ...core.tool import generate_uuid
+from ...core.operator.tool import BaseOperatorProps
+from ...core.log.logger import Logger
 
-from asset_browser_utilities.module.tag.prop import ASSET_TAG_UUID_PREFIX
-from asset_browser_utilities.module.tag.tag_collection import TagCollection
+from .prop import ASSET_TAG_UUID_PREFIX
+from .tag_collection import TagCollection
 
 
 def get_uuid_from_tag(tag):

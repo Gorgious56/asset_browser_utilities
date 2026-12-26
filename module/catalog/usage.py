@@ -1,6 +1,6 @@
-from asset_browser_utilities.core.library.reader import assets_of_blend_file
-from asset_browser_utilities.core.library.tool import iterate_blend_files_following_links
-from asset_browser_utilities.module.asset.tool import all_assets
+from ...core.library.reader import assets_of_blend_file
+from ...core.library.tool import iterate_blend_files_following_links
+from ..asset.tool import all_assets
 
 
 def get_catalog_ids_used_under(folder):

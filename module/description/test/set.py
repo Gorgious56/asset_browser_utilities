@@ -1,6 +1,6 @@
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.description.set import DescriptionSetOperatorProperties
-from asset_browser_utilities.module.asset.tool import all_assets
+from ....core.test.prop import TestOperator
+from ..set import DescriptionSetOperatorProperties
+from ...asset.tool import all_assets
 
 
 def assert_that_an_asset_description_matches(asset, description):

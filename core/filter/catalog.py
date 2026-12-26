@@ -1,8 +1,8 @@
 from bpy.types import PropertyGroup
 from bpy.props import EnumProperty, BoolProperty, StringProperty
 
-from asset_browser_utilities.core.tool import keep_strings
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ..tool import keep_strings
+from ...module.catalog.tool import CatalogsHelper
 
 
 def update_uuid(self, context):

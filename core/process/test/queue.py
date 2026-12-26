@@ -1,6 +1,6 @@
 # Regression guard for: a file that could not be processed left the progress stuck, and its error was lost
 # Structural cause: fixed at core/process/queue.py::ProcessQueue
-from asset_browser_utilities.core.process.queue import ProcessQueue
+from ..queue import ProcessQueue
 
 
 class FakeProcess:

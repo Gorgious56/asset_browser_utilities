@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+
+id = "asset_browser_utilities"
+version = "0.3.0"
+name = "Asset Browser Utilities"
+tagline = "Batch operations and quality of life tools for assets"
+maintainer = "Gorgious"
+type = "add-on"
+website = "https://github.com/Gorgious56/asset_browser_utilities"
+blender_version_min = "5.2.0"
+license = ["SPDX:CC0-1.0"]
+
+[permissions]
+files = "Read and write .blend files, catalogs and previews"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", ".git", ".gitignore", "*.zip", "*.blend1", "test/"]

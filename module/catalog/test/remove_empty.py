@@ -1,7 +1,7 @@
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.tool import all_assets
-from asset_browser_utilities.module.catalog.operator.remove_empty import CatalogRemoveEmptyOperatorProperties
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper, all_catalogs
+from ....core.test.prop import TestOperator
+from ...asset.tool import all_assets
+from ..operator.remove_empty import CatalogRemoveEmptyOperatorProperties
+from ..tool import CatalogsHelper, all_catalogs
 
 
 def test_removing_all_empty_catalogs(filepath):

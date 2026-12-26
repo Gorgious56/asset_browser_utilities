@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-from asset_browser_utilities.core.tool import keep_strings
+from ..tool import keep_strings
 
 PACKAGE_FOLDER = Path(__file__).resolve().parents[2]
 

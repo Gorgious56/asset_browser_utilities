@@ -1,4 +1,4 @@
-from asset_browser_utilities.module.tag.tool import (
+from ..tag.tool import (
     ensure_asset_has_uuid_tag,
     get_uuid_from_tag,
 )
