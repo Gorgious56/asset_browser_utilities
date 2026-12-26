@@ -2,13 +2,11 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.filter.container import get_all_assets_in_file
 from asset_browser_utilities.core.library.prop import LibraryType
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.library.link.prop import AssetLibraryDummy
+from asset_browser_utilities.module.library.link.prop import AssetLibraryDummy, identity, identity_of_data_block
 from asset_browser_utilities.module.library.link.tool import link_from_asset_dummy
-from asset_browser_utilities.module.library.tool import ensure_asset_uuid
 
 
 class AssetLinkOperatorProperties(PropertyGroup, BaseOperatorProps):
@@ -22,10 +20,10 @@ class AssetLinkOperatorProperties(PropertyGroup, BaseOperatorProps):
         return [file for file in files if self.library.assets_to_link(str(file))]
 
     def run_in_file(self, attributes=None):
-        roots_by_uuid = {copy.uuid: root for copy, root in self.library.assets_to_link(bpy.data.filepath)}
+        roots = {identity(copy): root for copy, root in self.library.assets_to_link(bpy.data.filepath)}
         should_save = False
-        for asset in list(get_all_assets_in_file()):
-            if root := roots_by_uuid.get(ensure_asset_uuid(asset)):
+        for asset in self.get_assets():
+            if root := roots.get(identity_of_data_block(asset)):
                 link_from_asset_dummy(root, asset, purge=True)
                 should_save = True
         return should_save

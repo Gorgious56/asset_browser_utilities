@@ -1,5 +1,5 @@
 from pathlib import Path
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 import bpy
 from bpy.types import PropertyGroup
@@ -18,6 +18,18 @@ from asset_browser_utilities.core.filter.type import get_types
 from asset_browser_utilities.core.library.reader import assets_of_blend_file
 
 from asset_browser_utilities.module.library.tool import ensure_asset_uuid
+
+
+def identity(asset):
+    """What makes two dummies stand for the same asset.
+
+    The uuid alone does not: duplicating an asset in Blender copies it to the variant, which only differs by its name.
+    """
+    return asset.uuid, asset.directory, asset.name
+
+
+def identity_of_data_block(data_block):
+    return ensure_asset_uuid(data_block), get_directory_name(data_block), data_block.name
 
 
 class AssetDummyWithPointer(PropertyGroup):
@@ -120,13 +132,13 @@ class AssetLibraryDummy(PropertyGroup):
         if len(assets_of_file) < 2:  # A file with a single asset is where this asset lives
             return []
         root_assets = self.root_assets
-        roots_by_uuid = {}
+        roots = {}
         for root in root_assets:
-            roots_by_uuid.setdefault(root.uuid, root)
+            roots.setdefault(identity(root), root)
         return [
-            (copy, roots_by_uuid[copy.uuid])
-            for copy in self._with_their_own_uuid(assets_of_file)
-            if copy not in root_assets and roots_by_uuid[copy.uuid].filepath != filepath
+            (copy, root)
+            for copy in assets_of_file
+            if copy not in root_assets and (root := roots.get(identity(copy))) and root.filepath != filepath
         ]
 
     def assets_to_update(self, filepath):
@@ -136,19 +148,22 @@ class AssetLibraryDummy(PropertyGroup):
         """
         root_assets = self.root_assets
         pairs = []
-        for root in self._with_their_own_uuid(list(self.by_filepath(filepath))):
+        for root in self.by_filepath(filepath):
             if root not in root_assets:
                 continue
-            copies = (a for a in self.by_uuid(root.uuid) if a.filepath != filepath and a not in root_assets)
+            copies = (a for a in self.copies_of(root) if a.filepath != filepath and a not in root_assets)
             if copy := next(copies, None):
                 pairs.append((root, copy))
         return pairs
 
-    @staticmethod
-    def _with_their_own_uuid(assets):
-        """Duplicating an asset in Blender also copies its uuid: nothing tells such twins apart, leave them alone."""
-        count = Counter(asset.uuid for asset in assets)
-        return [asset for asset in assets if count[asset.uuid] == 1]
+    def copies_of(self, asset):
+        return (a for a in self.by_uuid(asset.uuid) if identity(a) == identity(asset))
+
+    def location_of(self, asset):
+        """Where to link an asset from: its root asset if there is one, else any copy of it, else None."""
+        root_assets = self.root_assets
+        copies = list(self.copies_of(asset))
+        return next((a for a in copies if a in root_assets), copies[0] if copies else None)
 
     def asset_index(self, asset_search):
         for i, asset in enumerate(self.assets):

@@ -171,6 +171,10 @@ class BatchFolderOperator(ImportHelper):
 
     def get_missing_choice(self):
         """What the user still has to choose, or None. A list left blank would become its first item in the batch."""
+        # The menus only offer these for a user library, the operator search does not know that
+        is_user_library_only = self.ui_library == LibraryType.UserLibrary.value
+        if is_user_library_only and get_from_cache(LibraryExportSettings).source != self.ui_library:
+            return "Batch Operations > User Library"
         return None
 
     def process_files(self, context):
