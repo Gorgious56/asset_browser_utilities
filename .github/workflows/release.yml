@@ -59,6 +59,21 @@ jobs:
           "$BLENDER" --command extension build --source-dir . --output-dir "$RUNNER_TEMP/dist"
           "$BLENDER" --command extension server-generate --repo-dir "$RUNNER_TEMP/dist"
 
+      # server-generate writes "./<zip>", which Blender reads next to the index it was given: the
+      # "latest" one. An index cached before the next release would then ask that release for this zip.
+      - name: Point the index to this release
+        run: |
+          python3 - "$RUNNER_TEMP/dist/index.json" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$VERSION/" <<'PYTHON'
+          import json, pathlib, sys
+
+          path, base = pathlib.Path(sys.argv[1]), sys.argv[2]
+          index = json.loads(path.read_text())
+          for package in index["data"]:
+              assert package["archive_url"].startswith("./"), package["archive_url"]
+              package["archive_url"] = base + package["archive_url"][2:]
+          path.write_text(json.dumps(index, indent=2))
+          PYTHON
+
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
