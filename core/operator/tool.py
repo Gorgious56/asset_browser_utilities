@@ -152,7 +152,6 @@ class BatchFolderOperator(ImportHelper):
         library_settings = get_from_cache(LibraryExportSettings)
         library_settings.init(remove_backup_allow=allow_remove_backup)
         library_settings.source = self._requested_source()
-        library_settings.filepath_start = bpy.data.filepath
         return library_settings
 
     def init_selected_assets(self, context):

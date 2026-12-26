@@ -5,12 +5,21 @@ The repository folder must be named "asset_browser_utilities".
 Exits with 1 if anything fails.
 """
 
+import importlib
 import sys
 import traceback
 from inspect import getmembers, isfunction
 from pathlib import Path
 
 PACKAGE = "asset_browser_utilities"
+
+
+def import_tests():
+    """The add-on does not load its tests."""
+    root = Path(__file__).resolve().parents[2]
+    for file in sorted(root.glob("**/test/*.py")):
+        if file.stem not in ("__init__", "run"):
+            importlib.import_module(".".join((PACKAGE, *file.relative_to(root).with_suffix("").parts)))
 
 
 def iter_tests():
@@ -32,6 +41,7 @@ def main():
         print(f"FAILED on Blender {version}: the add-on could not be enabled")
         return 1
 
+    import_tests()
     source_filepath = Path(__file__).parent / "files" / "source.blend"
     total, failures = 0, []
     for name, test in iter_tests():

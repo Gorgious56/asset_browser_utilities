@@ -1,4 +1,3 @@
-import sys
 from inspect import getmembers, isclass
 
 import bpy
@@ -87,7 +86,8 @@ class Cache(PropertyGroup):
                 default_setting.draw(box, context)
 
     @staticmethod
-    def init():
+    def init(modules):
+        """Give the cache one group of settings for each operator defined in "modules"."""
         # We initialize all the class properties as dynamic attributes of the class.
         # We use the __annotations__ for that
         # See https://blender.stackexchange.com/a/161533/86891
@@ -98,22 +98,15 @@ class Cache(PropertyGroup):
             name = "op" + "".join("_" + char.lower() if char.isupper() else char.strip() for char in name).strip()
             return name
 
-        for module_name, module in sys.modules.items():
-            if not module_name.startswith("asset_browser_utilities.module"):
+        # Turning the add-on off and on calls this again: nothing may be left from the previous time
+        Cache._GROUPS.clear()
+        get_group_sections.items = []
+        for module in modules:
+            if not module.__name__.startswith("asset_browser_utilities.module."):
                 continue
-            module_name_split = module_name.split(".")
-            if len(module_name_split) > 2:
-                tag = module_name_split[2].title().replace("_", " ")
-                if tag not in Cache._GROUPS.keys():
-                    Cache._GROUPS[tag] = []
+            tag = module.__name__.split(".")[2].title().replace("_", " ")
             for class_name, cls in getmembers(module, isclass):
-                if class_name.endswith("OperatorProperties"):
+                # Not the classes it imports, which belong to the module that defines them
+                if class_name.endswith("OperatorProperties") and cls.__module__ == module.__name__:
                     Cache.__annotations__[class_name_to_attribute_name(class_name)] = PointerProperty(type=cls)
-                    Cache._GROUPS[tag].append(cls)
-                    break
-        empty_tags = []
-        for tag, classes in Cache._GROUPS.items():
-            if not classes:
-                empty_tags.append(tag)
-        for tag in empty_tags:
-            del Cache._GROUPS[tag]
+                    Cache._GROUPS.setdefault(tag, []).append(cls)

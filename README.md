@@ -32,6 +32,8 @@ Export assets from the current file.
 
 You can choose an existing file to append the assets to, or a new filepath will create a brand new file with the assets.
 
+Assets are recognised by a uuid tag. When the export has to create it, the current file is saved, so that it keeps the same tag.
+
 - __Import Assets__
 
 - __Copy From Active To Selected__
