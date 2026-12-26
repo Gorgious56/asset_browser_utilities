@@ -26,7 +26,7 @@ def _save_with_previews(filepath, *material_names):
 def test_assets_of_the_same_name_in_two_files_each_get_a_preview_at_the_root(filepath):
     root = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
     files = [root / "oak.blend", root / "sub" / "pine.blend"]
-    _save_with_previews(files[0], "Wood", "Bark")
+    _save_with_previews(files[0], "Wood", "Bark", "wood_sub_pine")
     _save_with_previews(files[1], "wood")
     op_props = TestOperator(filepath, PreviewExtractOperatorProperties, filter_assets=True).op_props
     library = get_from_cache(LibraryExportSettings)
@@ -39,4 +39,22 @@ def test_assets_of_the_same_name_in_two_files_each_get_a_preview_at_the_root(fil
         op_props = get_from_cache(PreviewExtractOperatorProperties)
         op_props.run_in_file()
 
-    assert sorted(image.name for image in root.glob("*.png")) == ["Bark.png", "Wood_oak.png", "wood_sub_pine.png"]
+    assert sorted(image.name for image in root.glob("*.png")) == [
+        "Bark.png",
+        "Wood_oak.png",
+        "wood_sub_pine.png",  # The asset of that name
+        "wood_sub_pine_2.png",
+    ]
+
+
+def test_place_at_root_left_on_by_a_preset_does_not_reach_the_current_file(filepath):
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    op_props = TestOperator(filepath, PreviewExtractOperatorProperties, filter_assets=True).op_props
+    _save_with_previews(folder / "oak.blend", "Wood")
+    op_props = get_from_cache(PreviewExtractOperatorProperties)
+    op_props.place_at_root = True
+    get_from_cache(LibraryExportSettings).folder = str(folder / "elsewhere")
+
+    op_props.run_in_file()
+
+    assert (folder / "Wood.png").exists()
