@@ -1,7 +1,7 @@
 # Regression guard for: operators appeared several times in the preferences, more at each activation
 # Structural cause: fixed at core/cache/prop.py::Cache.init and auto_load.py::iter_submodule_names
-from asset_browser_utilities import auto_load
-from asset_browser_utilities.core.cache.prop import Cache
+from .... import auto_load
+from ..prop import Cache
 
 
 def test_each_operator_has_one_group_of_settings_however_often_the_add_on_is_turned_on(filepath):

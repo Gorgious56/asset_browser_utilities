@@ -1,7 +1,7 @@
 """Enable the add-on, run every test_* function of the "test" packages, then disable it.
 
 Usage: blender --background --factory-startup --python core/test/run.py
-The repository folder must be named "asset_browser_utilities".
+The folder that holds this one becomes a local extension repository: it needs no installation.
 Exits with 1 if anything fails.
 """
 
@@ -11,15 +11,16 @@ import traceback
 from inspect import getmembers, isfunction
 from pathlib import Path
 
-PACKAGE = "asset_browser_utilities"
+ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY = "abu_tests"
+PACKAGE = f"bl_ext.{REPOSITORY}.{ROOT.name}"
 
 
 def import_tests():
     """The add-on does not load its tests."""
-    root = Path(__file__).resolve().parents[2]
-    for file in sorted(root.glob("**/test/*.py")):
+    for file in sorted(ROOT.glob("**/test/*.py")):
         if file.stem not in ("__init__", "run"):
-            importlib.import_module(".".join((PACKAGE, *file.relative_to(root).with_suffix("").parts)))
+            importlib.import_module(".".join((PACKAGE, *file.relative_to(ROOT).with_suffix("").parts)))
 
 
 def iter_tests():
@@ -36,6 +37,7 @@ def main():
     import addon_utils
 
     version = bpy.app.version_string
+    bpy.context.preferences.extensions.repos.new(name=REPOSITORY, module=REPOSITORY, custom_directory=str(ROOT.parent))
     # Same path as the checkbox of the preferences. Returns None if register() fails.
     if addon_utils.enable(PACKAGE, default_set=True) is None:
         print(f"FAILED on Blender {version}: the add-on could not be enabled")
@@ -61,7 +63,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     try:
         exit_code = main()
     except Exception:

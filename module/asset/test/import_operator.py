@@ -5,10 +5,10 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.module.asset.import_.operator import AssetImportOperatorProperties
-from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
-from asset_browser_utilities.module.asset.test.tool import roughness_of, save_with_materials
+from ....core.cache.tool import get_from_cache
+from ..import_.operator import AssetImportOperatorProperties
+from ..prop import SelectedAssetRepresentations
+from .tool import roughness_of, save_with_materials
 
 
 def test_importing_the_selection_keeps_the_local_material_of_the_same_name(filepath):

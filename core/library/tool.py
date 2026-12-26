@@ -4,8 +4,8 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.file.path import is_this_current_file
+from ..log.logger import Logger
+from ..file.path import is_this_current_file
 
 
 def load_preview(filepath, asset=None):

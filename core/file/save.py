@@ -1,8 +1,8 @@
 from pathlib import Path
 import os
 import bpy
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.preferences.tool import get_preferences
+from ..log.logger import Logger
+from ..preferences.tool import get_preferences
 
 
 def save_if_file_exists_and_is_dirty():

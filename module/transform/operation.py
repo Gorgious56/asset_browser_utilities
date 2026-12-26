@@ -1,5 +1,5 @@
 from math import radians
-from asset_browser_utilities.core.operator.prop import ObjectFilteredOperation
+from ...core.operator.prop import ObjectFilteredOperation
 from mathutils import Vector, Euler
 import bpy
 

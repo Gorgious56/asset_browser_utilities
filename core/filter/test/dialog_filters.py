@@ -1,12 +1,12 @@
 # Regression guard for: Import, Merge and Replace showed filters that did nothing
 # Structural cause: fixed at core/operator/tool.py::BatchFolderOperator._invoke_without_asset_filters
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryType
-from asset_browser_utilities.core.test.dialog import open_dialog
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.import_.operator import ABU_OT_asset_mark, AssetImportOperatorProperties
-from asset_browser_utilities.module.material.operator.merge import ABU_OT_material_merge, MaterialMergeOperatorProperties
+from ...cache.tool import get_from_cache
+from ..main import AssetFilterSettings
+from ...library.prop import LibraryType
+from ...test.dialog import open_dialog
+from ...test.prop import TestOperator
+from ....module.asset.import_.operator import ABU_OT_asset_mark, AssetImportOperatorProperties
+from ....module.material.operator.merge import ABU_OT_material_merge, MaterialMergeOperatorProperties
 
 
 def test_merge_offers_no_filter_on_the_current_file(filepath):

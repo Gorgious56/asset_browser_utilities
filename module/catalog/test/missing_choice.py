@@ -2,11 +2,11 @@
 # Structural cause: fixed at core/operator/tool.py::BatchFolderOperator.get_missing_choice
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
-from asset_browser_utilities.module.catalog.operator.move_to import CatalogMoveOperatorProperties
-from asset_browser_utilities.module.catalog.operator.remove_from import CatalogRemoveFromOperatorProperties
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ....core.test.prop import TestOperator
+from ..operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
+from ..operator.move_to import CatalogMoveOperatorProperties
+from ..operator.remove_from import CatalogRemoveFromOperatorProperties
+from ..tool import CatalogsHelper
 
 
 def _choose_a_catalog_then_remove_it(catalogs):

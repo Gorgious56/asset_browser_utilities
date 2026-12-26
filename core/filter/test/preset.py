@@ -1,16 +1,16 @@
 # Regression guard for: a preset silently kept the tag, author, license and copyright filters of the run before, and
 # the defaults of an operator went to the operator used before it
 # Structural cause: fixed at core/tool.py::copy_property_group and core/operator/tool.py::update_preset
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.preferences.tool import get_preferences
-from asset_browser_utilities.core.test.dialog import open_dialog
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.core.tool import property_group_to_dict
-from asset_browser_utilities.module.asset.export.operator import ABU_OT_asset_export, AssetExportOperatorProperties
-from asset_browser_utilities.module.author.set import ABU_OT_author_set, AuthorSetOperatorProperties
-from asset_browser_utilities.module.tag.operator.add import ABU_OT_tag_add
-from asset_browser_utilities.module.tag.tool import TagAddOrRemoveOperatorProperties
+from ...cache.tool import get_from_cache
+from ..main import AssetFilterSettings
+from ...preferences.tool import get_preferences
+from ...test.dialog import open_dialog
+from ...test.prop import TestOperator
+from ...tool import property_group_to_dict
+from ....module.asset.export.operator import ABU_OT_asset_export, AssetExportOperatorProperties
+from ....module.author.set import ABU_OT_author_set, AuthorSetOperatorProperties
+from ....module.tag.operator.add import ABU_OT_tag_add
+from ....module.tag.tool import TagAddOrRemoveOperatorProperties
 
 FILTERS = ("filter_tag", "filter_author", "filter_license", "filter_copyright", "filter_name", "filter_types")
 

@@ -5,11 +5,11 @@ import shutil
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.module.catalog.operator.remove_empty import remove_empty_catalogs
-from asset_browser_utilities.module.catalog.test.tool import make_library
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ..operator.remove_empty import remove_empty_catalogs
+from .tool import make_library
+from ..tool import CatalogsHelper
 
 
 def _catalogs_of(folder):

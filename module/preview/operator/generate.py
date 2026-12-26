@@ -1,10 +1,10 @@
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
 
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.log.logger import Logger
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.preview.tool import can_preview_be_generated, ensure_diffuse_texture_is_selected
+from ..tool import can_preview_be_generated, ensure_diffuse_texture_is_selected
 
 
 class PreviewGenerateOperatorProperties(PropertyGroup, BaseOperatorProps):

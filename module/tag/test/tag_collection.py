@@ -1,5 +1,5 @@
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.tag.tool import TagAddOrRemoveOperatorProperties
+from ....core.test.prop import TestOperator
+from ..tool import TagAddOrRemoveOperatorProperties
 
 
 def test_plus_and_minus_buttons_change_the_number_of_tags(filepath):

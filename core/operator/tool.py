@@ -7,15 +7,15 @@ from bpy.types import OperatorFileListElement
 from bpy.props import StringProperty, CollectionProperty, EnumProperty, BoolProperty
 from bpy_extras.io_utils import ImportHelper
 
-from asset_browser_utilities.core.preferences.tool import get_preferences
-from asset_browser_utilities.core.tool import copy_property_group, keep_strings
-from asset_browser_utilities.core.cache.tool import get_current_operator_properties, get_presets, get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
-from asset_browser_utilities.core.process.batch import get_running_batch, start_batch
+from ..preferences.tool import get_preferences
+from ..tool import copy_property_group, keep_strings
+from ..cache.tool import get_current_operator_properties, get_presets, get_from_cache
+from ..filter.main import AssetFilterSettings
+from ..library.prop import CatalogExportSettings, LibraryExportSettings, LibraryType
+from .prop import CurrentOperatorProperty
+from ..process.batch import get_running_batch, start_batch
 
-from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
+from ...module.asset.prop import SelectedAssetRepresentations
 
 
 class ABU_OT_open_url(bpy.types.Operator):

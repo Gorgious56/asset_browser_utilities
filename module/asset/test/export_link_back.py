@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.export.operator import ABU_OT_asset_export, AssetExportOperatorProperties
-from asset_browser_utilities.module.asset.test.tool import save_with_materials
+from ....core.test.prop import TestOperator
+from ..export.operator import ABU_OT_asset_export, AssetExportOperatorProperties
+from .tool import save_with_materials
 
 
 def _export_wood(filepath, target):

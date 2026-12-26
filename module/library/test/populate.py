@@ -5,9 +5,9 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings
-from asset_browser_utilities.module.library.link.operator.relocate import AssetLinkRelocateOperatorProperties
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings
+from ..link.operator.relocate import AssetLinkRelocateOperatorProperties
 
 
 def _add_material_asset(name):

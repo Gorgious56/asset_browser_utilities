@@ -1,6 +1,6 @@
 from bpy.types import Menu
-from asset_browser_utilities.core.library.prop import LibraryType
-from asset_browser_utilities.core.ui.menu.operators import ABUOperatorsMenu
+from ...core.library.prop import LibraryType
+from ...core.ui.menu.operators import ABUOperatorsMenu
 
 
 class ABU_MT_catalogs(Menu, ABUOperatorsMenu):

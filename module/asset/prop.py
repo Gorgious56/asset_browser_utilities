@@ -2,7 +2,7 @@ import bpy
 from bpy.types import PropertyGroup
 from bpy.props import StringProperty, CollectionProperty, IntProperty, BoolProperty
 
-from asset_browser_utilities.core.library.tool import get_blend_data_name_from_directory
+from ...core.library.tool import get_blend_data_name_from_directory
 
 
 class AssetRepresentation(PropertyGroup):

@@ -1,4 +1,4 @@
-from asset_browser_utilities.module.transform.operation import (
+from ..transform.operation import (
     ApplyTransformOperation,
     ApplyLocationOperation,
     ApplyScaleOperation,
@@ -7,8 +7,8 @@ from asset_browser_utilities.module.transform.operation import (
     ScaleOperation,
     RotateOperation,
 )
-from asset_browser_utilities.module.mesh.operation import DecimateOperation
-from asset_browser_utilities.module.asset.operation import (
+from ..mesh.operation import DecimateOperation
+from ..asset.operation import (
     RenameAssetOperation,
     RenameDataOperation,
     RenameMaterialOperation,

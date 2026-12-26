@@ -7,17 +7,17 @@ from types import SimpleNamespace
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
-from asset_browser_utilities.core.process.batch import get_running_batch
-from asset_browser_utilities.core.test.process import can_start_blender, wait_for_batch
-from asset_browser_utilities.module.library.link.operator.link import AssetLinkOperatorProperties
-from asset_browser_utilities.module.library.link.operator.relocate import AssetLinkRelocateOperatorProperties
-from asset_browser_utilities.module.library.link.operator.update import AssetUpdateOperatorProperties
-from asset_browser_utilities.module.tag.prop import ASSET_TAG_UUID_PREFIX
+from ....core.cache.tool import get_from_cache
+from ....core.filter.main import AssetFilterSettings
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.operator.prop import CurrentOperatorProperty
+from ....core.operator.tool import BatchFolderOperator
+from ....core.process.batch import get_running_batch
+from ....core.test.process import can_start_blender, wait_for_batch
+from ..link.operator.link import AssetLinkOperatorProperties
+from ..link.operator.relocate import AssetLinkRelocateOperatorProperties
+from ..link.operator.update import AssetUpdateOperatorProperties
+from ...tag.prop import ASSET_TAG_UUID_PREFIX
 
 
 def _save(filepath, *materials):

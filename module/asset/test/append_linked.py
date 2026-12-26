@@ -5,8 +5,8 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.library.tool import append_asset, link_asset
-from asset_browser_utilities.module.asset.test.tool import save_with_materials
+from ....core.library.tool import append_asset, link_asset
+from .tool import save_with_materials
 
 
 def test_appending_next_to_a_linked_material_of_the_same_name(filepath):

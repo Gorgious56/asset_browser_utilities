@@ -5,7 +5,7 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.library.tool import iterate_over_containers
+from .tool import iterate_over_containers
 
 
 @contextmanager

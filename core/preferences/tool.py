@@ -1,4 +1,6 @@
 import bpy
 
+from ..package import ADDON_PACKAGE
+
 def get_preferences():
-    return bpy.context.preferences.addons["asset_browser_utilities"].preferences
+    return bpy.context.preferences.addons[ADDON_PACKAGE].preferences

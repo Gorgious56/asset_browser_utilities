@@ -3,11 +3,11 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.library.tool import iterate_over_containers
-from asset_browser_utilities.module.asset.tool import is_asset
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.library.tool import iterate_over_containers
+from ...asset.tool import is_asset
+from ..tool import CatalogsHelper
 
 
 CATALOG_FROM_UUID = "6a287106-5984-4db7-ae6d-b02ff955b0ac"

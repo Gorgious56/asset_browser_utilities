@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
+from ..operator.tool import BatchFolderOperator
 
 
 def open_dialog(operator_class, operator_settings, preset="ABU_DEFAULT", source=""):

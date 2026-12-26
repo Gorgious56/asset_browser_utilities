@@ -2,13 +2,13 @@
 # Structural cause: fixed at module/catalog/operator/move_from_a_to_b.py::ABU_OT_catalog_move_from_a_to_b.invoke
 import bpy
 
-from asset_browser_utilities.core.test.dialog import open_dialog
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.move_from_a_to_b import (
+from ....core.test.dialog import open_dialog
+from ....core.test.prop import TestOperator
+from ..operator.move_from_a_to_b import (
     ABU_OT_catalog_move_from_a_to_b,
     CatalogMoveFromAToBOperatorProperties,
 )
-from asset_browser_utilities.module.catalog.test.tool import CATALOG_FROM_UUID, CATALOG_TO_UUID
+from .tool import CATALOG_FROM_UUID, CATALOG_TO_UUID
 
 
 def test_data_that_is_not_an_asset_is_ignored(filepath):

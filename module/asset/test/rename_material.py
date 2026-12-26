@@ -2,7 +2,7 @@
 # Structural cause: fixed at module/asset/operation.py::rename_each_once
 import bpy
 
-from asset_browser_utilities.module.asset.operation import RenameMaterialOperation
+from ..operation import RenameMaterialOperation
 
 
 def _two_objects_sharing_a_material():

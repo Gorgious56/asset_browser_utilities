@@ -3,12 +3,12 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, StringProperty
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.cache.tool import get_from_cache
+from ....core.log.logger import Logger
+from ....core.library.prop import EXTERNAL_LIBRARY_TYPES
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.node_tree.tool import search_node_tree_names
+from ..tool import search_node_tree_names
 
 
 class NodeTreeReplaceOperatorProperties(PropertyGroup, BaseOperatorProps):

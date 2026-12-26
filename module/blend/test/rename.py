@@ -5,10 +5,10 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.blend.operator.rename import BlendRenameOperatorProperties
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.test.prop import TestOperator
+from ..operator.rename import BlendRenameOperatorProperties
 
 
 def test_files_take_the_name_of_their_folder_without_overwriting_any(filepath):

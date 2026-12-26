@@ -1,16 +1,16 @@
-from asset_browser_utilities.core.library.prop import LibraryType
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.library.tool import append_asset, NameConflict
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
+from ....core.library.prop import LibraryType
+from ....core.log.logger import Logger
+from ....core.library.tool import append_asset, NameConflict
+from ....core.filter.main import AssetFilterSettings
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
+from ....core.cache.tool import get_from_cache
+from ..prop import SelectedAssetRepresentations
 import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.types import Operator
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 
 class AssetImportOperatorProperties(PropertyGroup, BaseOperatorProps):

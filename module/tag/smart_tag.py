@@ -1,7 +1,7 @@
 from enum import Enum
 import math
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.module.tag.tool import (
+from ...core.log.logger import Logger
+from .tool import (
     ensure_asset_has_uuid_tag,
     has_asset_tag_uuid,
     set_new_asset_uuid_tag,

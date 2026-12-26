@@ -2,12 +2,12 @@ import bpy.app.timers
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty, EnumProperty, CollectionProperty, IntProperty
 
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.log.logger import Logger
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.custom_operation.prop import OperationSetting
-from asset_browser_utilities.module.custom_operation.tool import update_operations_amount
-from asset_browser_utilities.module.custom_operation.static import OPERATION_MAPPING, NONE_OPERATION
+from ..prop import OperationSetting
+from ..tool import update_operations_amount
+from ..static import OPERATION_MAPPING, NONE_OPERATION
 
 
 class OperationCustomOperatorProperties(PropertyGroup, BaseOperatorProps):

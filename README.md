@@ -1,5 +1,13 @@
 __Requires Blender 5.2 LTS or newer.__ For Blender 4.2 to 4.5, use the [blender-4.2-4.5](https://github.com/Gorgious56/asset_browser_utilities/tree/blender-4.2-4.5) tag.
 
+## Installation
+
+The add-on is a Blender extension.
+
+1. If an earlier version is installed as a legacy add-on, remove it in `Edit > Preferences > Add-ons`. Its presets and default values are not carried over.
+2. Download the zip of a release, or build it from a copy of this repository : `blender --command extension build --source-dir . --output-dir <folder>`.
+3. In `Edit > Preferences > Get Extensions`, open the menu at the top right, choose `Install from Disk...` and pick the zip.
+
 Features removed because Blender now covers them :
 
 | Removed feature | In Blender |

@@ -7,10 +7,10 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.process.batch import get_running_batch, update_running_batch
-from asset_browser_utilities.core.test.prop import TestOperator
+from ..cache.tool import get_from_cache
+from ..library.prop import LibraryExportSettings, LibraryType
+from ..process.batch import get_running_batch, update_running_batch
+from .prop import TestOperator
 
 TIMEOUT = 60  # Seconds
 SOURCE = Path(__file__).parent / "files" / "source.blend"

@@ -5,15 +5,15 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.file.save import save_file
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.operator.mark import AssetMarkOperatorProperties
-from asset_browser_utilities.module.asset.operator.unmark import AssetUnmarkOperatorProperties
-from asset_browser_utilities.module.catalog.operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
-from asset_browser_utilities.module.catalog.operator.move_to import CatalogMoveOperatorProperties
-from asset_browser_utilities.module.catalog.operator.remove_from import CatalogRemoveFromOperatorProperties
-from asset_browser_utilities.module.catalog.test.tool import CATALOG_FROM_UUID, CATALOG_TO_UUID
-from asset_browser_utilities.module.custom_operation.operator.operation_custom import OperationCustomOperatorProperties
+from ....core.file.save import save_file
+from ....core.test.prop import TestOperator
+from ..operator.mark import AssetMarkOperatorProperties
+from ..operator.unmark import AssetUnmarkOperatorProperties
+from ...catalog.operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
+from ...catalog.operator.move_to import CatalogMoveOperatorProperties
+from ...catalog.operator.remove_from import CatalogRemoveFromOperatorProperties
+from ...catalog.test.tool import CATALOG_FROM_UUID, CATALOG_TO_UUID
+from ...custom_operation.operator.operation_custom import OperationCustomOperatorProperties
 
 
 def test_an_operation_that_matches_no_asset_does_not_ask_to_save(filepath):

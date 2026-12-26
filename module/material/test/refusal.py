@@ -2,10 +2,10 @@
 # Structural cause: fixed at core/operator/tool.py::BatchFolderOperator.get_refusal
 import bpy
 
-from asset_browser_utilities.core.test.dialog import assert_refused
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.material.operator.merge import MaterialMergeOperatorProperties
-from asset_browser_utilities.module.node_tree.operator.merge import NodeTreeMergeOperatorProperties
+from ....core.test.dialog import assert_refused
+from ....core.test.prop import TestOperator
+from ..operator.merge import MaterialMergeOperatorProperties
+from ...node_tree.operator.merge import NodeTreeMergeOperatorProperties
 
 
 def test_merging_materials_says_what_is_missing(filepath):

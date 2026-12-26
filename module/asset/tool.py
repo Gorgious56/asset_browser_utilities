@@ -1,7 +1,7 @@
 import bpy
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.tool import iterate_over_all_containers
-from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
+from ...core.cache.tool import get_from_cache
+from ...core.library.tool import iterate_over_all_containers
+from .prop import SelectedAssetRepresentations
 
 
 def is_asset(obj):
