@@ -34,6 +34,13 @@ class TagCollection(PropertyGroup):
     remove_all: BoolProperty(name="Remove All", default=False)
     add: BoolProperty()
 
+    NOT_COPIED = ("add",)
+
+    @property
+    def removes_all(self):
+        """"Remove All" is shared by the Add and Remove dialogs, but only means something when removing."""
+        return not self.add and self.remove_all
+
     def init(self, tags: int = 10):
         # We semi-hardcode number of tags here
         while len(self.items) < tags:
@@ -51,9 +58,9 @@ class TagCollection(PropertyGroup):
         row.prop_enum(self, "tag_internal", value="+", icon="ADD", text="")
         row.prop_enum(self, "tag_internal", value="-", icon="REMOVE", text="")
         if not self.add:
-            row.enabled = not self.remove_all
+            row.enabled = not self.removes_all
             split.prop(self, "remove_all", toggle=True, icon="TRASH")
-        if not self.remove_all:
+        if not self.removes_all:
             col = box.column(align=True)
             for i, tag in enumerate(self.items):
                 if i < self.shown_tags:

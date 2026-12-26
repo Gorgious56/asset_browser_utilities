@@ -25,37 +25,43 @@ def load_preview(filepath, asset=None):
     Logger.display(f"Loaded custom preview from '{filepath}' for asset '{asset.name or 'active asset'}'")
 
 
+# Values of AssetRepresentation.id_type that are not the name of the type of the data-block
+_ID_TYPE_ALIASES = {
+    "font": "fonts",
+    "greasepencilv3": "grease_pencils",
+    "key": "shape_keys",
+    "linestyle": "linestyles",
+    "meta": "metaballs",
+    "particle": "particles",
+}
+
+
+def _containers_by_type():
+    """Container of bpy.data for each type of data-block, eg. {"material": "materials", "curves": "hair_curves"}."""
+    containers = {
+        prop.fixed_type.identifier.lower(): name
+        for name, prop in bpy.types.BlendData.bl_rna.properties.items()
+        if prop.type == "COLLECTION" and name != "all_ids"
+    }
+    return {**containers, **_ID_TYPE_ALIASES}
+
+
 def get_directory_name(asset):
-    name = type(asset).__name__.lower()
-    if "nodetree" in name:
-        name = "nodetree"
-    elif "texture" in name:
-        name = "texture"
-    return name
-
-
-def sanititize_blend_data_name(name):
-    if "nodetree" in name:
-        name = "node_groups"
-    elif name == "brushs":
-        name = "brushes"
-    elif "texture" in name:
-        name = "textures"
-    elif "freestyle" in name:
-        name = "linestyles"
-    elif "mesh" in name:
-        name = "meshes"
-    return name
+    """Name of the type of a data-block, without its variants: a point light is a "light"."""
+    containers = _containers_by_type()
+    rna_type = asset.bl_rna
+    while rna_type.identifier.lower() not in containers:
+        rna_type = rna_type.base
+    return rna_type.identifier.lower()
 
 
 def get_blend_data_name_from_directory(directory):
-    name = directory.lower() + "s"
-    return sanititize_blend_data_name(name)
+    """Container of bpy.data for a directory name or an AssetRepresentation.id_type."""
+    return _containers_by_type()[directory.lower().replace("_", "")]
 
 
 def get_blend_data_name(asset):
-    name = type(asset).__name__.lower() + "s"
-    return sanititize_blend_data_name(name)
+    return _containers_by_type()[get_directory_name(asset)]
 
 
 def get_files_in_folder(folder, recursive, extension="blend"):

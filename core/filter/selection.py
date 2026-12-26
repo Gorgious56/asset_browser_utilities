@@ -19,6 +19,12 @@ class FilterSelection(PropertyGroup):
     allow_view_3d: BoolProperty(default=True)
     allow_asset_browser: BoolProperty(default=True)
 
+    NOT_COPIED = ("allow", "allow_view_3d", "allow_asset_browser")
+
+    @property
+    def is_applied(self):
+        return self.allow and self.active
+
     def init(self, allow, allow_view_3d=True, allow_asset_browser=True):
         self.allow = allow
         self.allow_view_3d = allow_view_3d

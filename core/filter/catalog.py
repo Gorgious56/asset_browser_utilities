@@ -1,6 +1,7 @@
 from bpy.types import PropertyGroup
 from bpy.props import EnumProperty, BoolProperty, StringProperty
 
+from asset_browser_utilities.core.tool import keep_strings
 from asset_browser_utilities.module.catalog.tool import CatalogsHelper
 
 
@@ -11,13 +12,15 @@ def update_uuid(self, context):
 
 
 class FilterCatalog(PropertyGroup):
+    NOT_COPIED = ("allow", "catalog_filepath")
+
     active: BoolProperty(default=False, name="Filter By Catalog")
     allow: BoolProperty(default=False)
     unassigned: BoolProperty(default=False)
     from_current_file: BoolProperty(default=False)
-    catalog_from_definition: EnumProperty(items=CatalogsHelper.get_catalogs, name="Catalog", update=update_uuid)
+    catalog_from_definition: EnumProperty(items=keep_strings(CatalogsHelper.get_catalogs), name="Catalog", update=update_uuid)
     catalog_from_current_file: EnumProperty(
-        items=CatalogsHelper.get_catalogs_from_assets_in_current_file,
+        items=keep_strings(CatalogsHelper.get_catalogs_from_assets_in_current_file),
         name="Catalog",
         update=update_uuid,
         options={"SKIP_SAVE"},  # Means nothing in another file
@@ -44,7 +47,8 @@ class FilterCatalog(PropertyGroup):
         if draw_filter:
             layout = layout.box()
             layout.prop(self, "active", icon="FILTER")
-        if self.active:
+        # Without the toggle, the choice of a catalog is the operation itself: it cannot be turned off
+        if self.active or not draw_filter:
             layout.prop(self, "unassigned", text="Only Assets with no Catalog", toggle=True)
             if self.unassigned:
                 return

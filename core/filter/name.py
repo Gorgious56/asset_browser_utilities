@@ -3,6 +3,8 @@ from bpy.props import EnumProperty, StringProperty, BoolProperty
 
 
 class FilterName(PropertyGroup):
+    NOT_COPIED = ("allow",)
+
     active: BoolProperty(default=False)
     allow: BoolProperty(default=True)
 

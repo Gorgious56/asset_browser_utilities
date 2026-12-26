@@ -8,6 +8,7 @@ from bpy.props import PointerProperty, BoolProperty, EnumProperty
 from asset_browser_utilities.core.filter.main import AssetFilterSettings
 from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings
 from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
+from asset_browser_utilities.core.tool import keep_strings
 from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
 
 
@@ -37,7 +38,7 @@ class Cache(PropertyGroup):
 
     _GROUPS = {}
     show: BoolProperty()
-    group_section: EnumProperty(items=get_group_sections)
+    group_section: EnumProperty(items=keep_strings(get_group_sections))
 
     def get(self, _type):
         if isinstance(_type, str):

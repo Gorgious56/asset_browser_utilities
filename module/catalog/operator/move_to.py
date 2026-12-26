@@ -27,6 +27,11 @@ class CatalogMoveOperatorProperties(PropertyGroup, BaseOperatorProps):
     catalog: PointerProperty(type=FilterCatalog)
     catalog_name: StringProperty(name="Name")
 
+    @property
+    def max_processes(self):
+        # Any other destination adds definitions: processes that do it at the same time write duplicates
+        return None if self.mode == "Existing" else 1
+
     def init(self, from_current_file=False):
         self.catalog.active = True
         self.catalog.from_current_file = from_current_file
@@ -111,7 +116,11 @@ class ABU_OT_catalog_move(Operator, BatchFolderOperator):
     def invoke(self, context, event):
         return self._invoke(context, filter_assets=True)
 
-    def get_missing_choice(self):
+    def get_refusal(self):
         op_props = get_from_cache(CatalogMoveOperatorProperties)
-        if op_props.mode == "Existing" and not op_props.catalog.catalog:
-            return "a catalog"
+        if op_props.mode == "Existing":
+            if not op_props.catalog.catalog:
+                return "Choose a catalog first"
+        elif self.runs_in_current_file() and not bpy.data.is_saved:
+            return "Save the file first: its catalog definition file is created in its folder"
+        return super().get_refusal()

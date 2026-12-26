@@ -3,7 +3,6 @@ from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty, EnumProperty, CollectionProperty, IntProperty
 
 from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.tool import copy_simple_property_group
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 from asset_browser_utilities.module.custom_operation.prop import OperationSetting
@@ -75,13 +74,6 @@ then each operation is applied to the second asset, etc.",
 
     def init(self, from_current_file=False):
         self.ensure_operations_amount()
-
-    def copy_from(self, source):
-        copy_simple_property_group(source, self)
-        self.operations.clear()
-        for op in source.operations:
-            new_op = self.operations.add()
-            copy_simple_property_group(op, new_op)
 
     def run_in_file(self, attributes=None):
         assets = self.get_assets()

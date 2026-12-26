@@ -6,6 +6,7 @@ from bpy.props import PointerProperty, PointerProperty, BoolProperty, Collection
 
 from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.file.save import (
+    open_empty_file,
     sanitize_filepath,
     save_file_as,
     save_if_file_exists_and_is_dirty,
@@ -150,7 +151,8 @@ class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
         target_exists = Path(file_export.filepath).exists()
         if target_exists:
             open_file_if_different_from_current(file_export.filepath)
-        # A new target starts on the startup file: nothing in it is worth keeping over an exported asset
+        else:
+            open_empty_file()
         replace = self.overwrite or not target_exists
         for asset_dummy in file_export.assets:
             asset = append_asset(
@@ -186,6 +188,12 @@ class ABU_OT_asset_export(Operator, BatchFolderOperator):
 
     def runs_in_current_file(self):
         return False
+
+    def get_refusal(self):
+        # The processes read the assets from the file on disk, not from this session
+        if not bpy.data.is_saved or bpy.data.is_dirty:
+            return "Save the file first: the export reads the assets from the saved file"
+        return super().get_refusal()
 
     def get_files_to_process(self):
         op_props = get_from_cache(AssetExportOperatorProperties)

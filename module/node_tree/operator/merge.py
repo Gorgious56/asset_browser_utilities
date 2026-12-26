@@ -4,11 +4,13 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, BoolProperty, StringProperty
 
+from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 from asset_browser_utilities.module.node_tree.tool import (
     get_all_node_trees_by_type,
+    get_node_tree_names,
     get_node_tree_names_with_duplicates,
     search_node_tree_names,
 )
@@ -79,4 +81,14 @@ class ABU_OT_node_tree_merge(Operator, BatchFolderOperator):
     operator_settings: PointerProperty(type=NodeTreeMergeOperatorProperties)
 
     def invoke(self, context, event):
-        return self._invoke(context, filter_assets=False)
+        return self._invoke_without_asset_filters(context)
+
+    def get_refusal(self):
+        op_props = get_from_cache(NodeTreeMergeOperatorProperties)
+        if not op_props.execute_all:
+            name = op_props.node_tree_name
+            if not name:
+                return "Choose a base node tree first"
+            if self.runs_in_current_file() and name not in get_node_tree_names(op_props.tree_type):
+                return f"No node tree named '{name}' in this file"
+        return super().get_refusal()

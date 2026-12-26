@@ -8,7 +8,7 @@ from bpy.props import StringProperty, CollectionProperty, EnumProperty, BoolProp
 from bpy_extras.io_utils import ImportHelper
 
 from asset_browser_utilities.core.preferences.tool import get_preferences
-from asset_browser_utilities.core.tool import copy_simple_property_group
+from asset_browser_utilities.core.tool import copy_property_group, keep_strings
 from asset_browser_utilities.core.cache.tool import get_current_operator_properties, get_presets, get_from_cache
 from asset_browser_utilities.core.filter.main import AssetFilterSettings
 from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings, LibraryType
@@ -59,20 +59,12 @@ def update_preset(self, context):
         preset = get_preferences().defaults
     else:
         preset = next(p for p in get_preferences().presets if p.name == preset_name)
+    # A preset is made of the filters and of the settings of one operator. The rest of the cache is the state of the
+    # session: selected assets, folder of the catalogs, operator that is open
+    copy_property_group(preset.asset_filter_settings, get_from_cache(AssetFilterSettings))
     current_op_properties = get_current_operator_properties()
-    for attr in preset.__annotations__:
-        if attr in "library_settings":
-            continue
-        default_properties = getattr(preset, attr, None)
-        if default_properties is None:
-            continue
-        if attr.startswith("op_") and not type(default_properties) == type(current_op_properties):
-            continue
-        setting = get_from_cache(type(default_properties))
-        if hasattr(setting, "copy_from"):  # Assume it's a "complicated" property group if copy_from is implemented
-            setting.copy_from(default_properties)
-        else:
-            copy_simple_property_group(default_properties, setting)
+    if current_op_properties is not None:
+        copy_property_group(preset.get(type(current_op_properties)), current_op_properties)
 
 
 class BatchFolderOperator(ImportHelper):
@@ -85,7 +77,7 @@ class BatchFolderOperator(ImportHelper):
         maxlen=255,  # Max internal buffer length, longer would be clamped.
     )
     filter_assets: BoolProperty()
-    preset: EnumProperty(name="Preset", items=get_presets, update=update_preset)
+    preset: EnumProperty(name="Preset", items=keep_strings(get_presets), update=update_preset)
     source: StringProperty()
     # https://docs.blender.org/api/current/bpy.types.OperatorFileListElement.html
     files: CollectionProperty(type=OperatorFileListElement, options={"HIDDEN", "SKIP_SAVE"})
@@ -111,6 +103,7 @@ class BatchFolderOperator(ImportHelper):
         self.filter_name = filter_name
 
         library_settings = self.init_library_settings(allow_remove_backup)
+        self.set_current_operator()  # Before the preset, which goes to the current operator
         update_preset(self, context)
         self.update_asset_filter_allow()
         self.init_operator_settings(init_operator_settings_arguments)
@@ -131,9 +124,17 @@ class BatchFolderOperator(ImportHelper):
             else:
                 return context.window_manager.invoke_props_dialog(self)
 
-    def init_operator_settings(self, init_args):
+    def _invoke_without_asset_filters(self, context):
+        """For the operations that do not read the assets: a filter would be offered and do nothing."""
+        # The selection of the Asset Browser still chooses which external files are processed
+        is_current_file = get_from_cache(LibraryExportSettings).source == LibraryType.FileCurrent.value
+        return self._invoke(context, filter_type=False, filter_name=False, filter_selection=not is_current_file)
+
+    def set_current_operator(self):
         if hasattr(self, "operator_settings"):
             get_from_cache(CurrentOperatorProperty).class_name = str(self.operator_settings.__class__)
+
+    def init_operator_settings(self, init_args):
         current_operator_settings = get_current_operator_properties()
         if hasattr(current_operator_settings, "init"):
             if init_args is not None:
@@ -157,9 +158,9 @@ class BatchFolderOperator(ImportHelper):
 
     def execute(self, context):
         self.write_filepath_to_cache()
-        missing_choice = self.get_missing_choice()
-        if missing_choice:
-            self.report({"ERROR"}, f"Choose {missing_choice} first")
+        refusal = self.get_refusal()
+        if refusal:
+            self.report({"ERROR"}, refusal)
             return {"CANCELLED"}
         if self.runs_in_current_file():
             get_current_operator_properties().run_in_file()
@@ -169,12 +170,15 @@ class BatchFolderOperator(ImportHelper):
     def runs_in_current_file(self):
         return get_from_cache(LibraryExportSettings).source == LibraryType.FileCurrent.value
 
-    def get_missing_choice(self):
-        """What the user still has to choose, or None. A list left blank would become its first item in the batch."""
+    def get_refusal(self):
+        """Why the operation cannot run, as a message for the user, or None.
+
+        A choice left blank has to be refused here: a list would become its first item in the batch.
+        """
         # The menus only offer these for a user library, the operator search does not know that
         is_user_library_only = self.ui_library == LibraryType.UserLibrary.value
         if is_user_library_only and get_from_cache(LibraryExportSettings).source != self.ui_library:
-            return "Batch Operations > User Library"
+            return "Choose Batch Operations > User Library first"
         return None
 
     def process_files(self, context):
@@ -241,7 +245,7 @@ class BatchFolderOperator(ImportHelper):
 
     def filter_files(self, files):
         filter_selection = get_from_cache(AssetFilterSettings).filter_selection
-        if filter_selection.active and filter_selection.selection_type == "Asset Browser":
+        if filter_selection.is_applied and filter_selection.selection_type == "Asset Browser":
             files_filter = set()
             for asset_representation in get_from_cache(SelectedAssetRepresentations).assets:
                 files_filter.add(Path(asset_representation.full_library_path))

@@ -3,6 +3,7 @@ from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
 
 from asset_browser_utilities.core.cache.tool import get_from_cache
+from asset_browser_utilities.core.filter.main import AssetFilterSettings
 from asset_browser_utilities.core.library.prop import LibraryType
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
@@ -30,9 +31,12 @@ class AssetDataCopyOperatorProperties(PropertyGroup, BaseOperatorProps):
         box.prop(self, "description", icon="FILE_TEXT")
         box.prop(self, "license", icon="FAKE_USER_OFF")
         box.prop(self, "copyright", icon="COPY_ID")
+        if not get_from_cache(AssetFilterSettings).filter_selection.is_applied:
+            box.label(text="All assets are changed, selected or not", icon="INFO")
 
     def run_in_file(self, attributes=None):
-        if not get_from_cache(SelectedAssetRepresentations).active_asset.is_local:
+        active_asset = get_from_cache(SelectedAssetRepresentations).active_asset
+        if active_asset is None or not active_asset.is_local:
             return False
         return super().run_in_file(attributes)
 
@@ -86,3 +90,8 @@ class ABU_OT_asset_data_copy(Operator, BatchFolderOperator):
 
     def invoke(self, context, event):
         return self._invoke(context, filter_assets=True)
+
+    def get_refusal(self):
+        if get_from_cache(SelectedAssetRepresentations).active_asset is None:
+            return "Select an active asset first"
+        return super().get_refusal()

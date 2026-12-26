@@ -56,7 +56,8 @@ class ABU_OT_catalog_remove_from(Operator, BatchFolderOperator):
     def invoke(self, context, event):
         return self._invoke(context, filter_assets=True)
 
-    def get_missing_choice(self):
+    def get_refusal(self):
         op_props = get_from_cache(CatalogRemoveFromOperatorProperties)
         if op_props.filter and not op_props.catalog.catalog:
-            return "a catalog"
+            return "Choose a catalog first"
+        return super().get_refusal()

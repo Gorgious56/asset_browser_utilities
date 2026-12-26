@@ -25,7 +25,9 @@ class CatalogsHelper:
 
     @classmethod
     def catalog_info_from_line(cls, catalog_line):
-        return catalog_line.split(":")
+        """(uuid, path, simple name) of a definition line. The simple name is optional."""
+        uuid, tree, *name = catalog_line.split(":", 2)
+        return uuid, tree, name[0] if name and name[0] else tree.replace("/", "-")
 
     def get_catalog_filepath(self):
         context = bpy.context
@@ -51,7 +53,10 @@ class CatalogsHelper:
             return catalog_filepath
         else:
             raise Exception("The Library source is not correct")
-        return self.find_catalog_file(root_folder)
+        if library_source == LibraryType.FileCurrent.value and not bpy.data.is_saved:
+            return None  # No folder yet
+        # Without any definition file, the one to create
+        return self.find_catalog_file(root_folder) or root_folder / self.CATALOGS_FILENAME
 
     @staticmethod
     def is_in_file_dialog(context):
@@ -84,7 +89,7 @@ class CatalogsHelper:
     def create_catalog_file(self, filepath=None):
         if filepath is None:
             filepath = self.catalog_filepath
-        with open(filepath, "w") as catalog_file:
+        with open(filepath, "w", encoding="utf-8") as catalog_file:
             catalog_file.write("# This is an Asset Catalog Definition file for Blender.\n")
             catalog_file.write("#\n")
             catalog_file.write("# Empty lines and lines starting with `#` will be ignored.\n")
@@ -97,8 +102,8 @@ class CatalogsHelper:
         Logger.display(f"Created catalog definition file at {filepath}")
 
     def add_catalog_to_catalog_file(self, catalog_uuid, catalog_tree, catalog_name):
-        content = Path(self.catalog_filepath).read_text()
-        with open(self.catalog_filepath, "a") as catalog_file:
+        content = Path(self.catalog_filepath).read_text(encoding="utf-8")
+        with open(self.catalog_filepath, "a", encoding="utf-8") as catalog_file:
             if content and not content.endswith("\n"):
                 catalog_file.write("\n")
             catalog_file.write(f"{catalog_uuid}:{catalog_tree}:{catalog_name}\n")
@@ -112,12 +117,12 @@ class CatalogsHelper:
     def ensure_or_create_catalog_definition(self, tree):
         if not self.has_catalogs:
             self.create_catalog_file()
-        catalog_definition_lines_existing = list(self.iterate_over_catalogs())
-        uuids_existing = [line.split(":")[0] for line in catalog_definition_lines_existing]
-        catalog_trees_existing = [line.split(":")[1] for line in catalog_definition_lines_existing]
-        tree = str(tree).replace("\\", "/")
-        if tree in catalog_trees_existing:
-            return uuids_existing[catalog_trees_existing.index(tree)]
+        # ":" separates the fields of a line. Blender replaces it in a catalog path too
+        tree = str(tree).replace("\\", "/").replace(":", "-")
+        for line in self.iterate_over_catalogs():
+            uuid, existing_tree, _ = self.catalog_info_from_line(line)
+            if existing_tree == tree:
+                return uuid
         uuid = str(uuid4())
         self.add_catalog_to_catalog_file(uuid, tree, tree.replace("/", "-"))
         Logger.display(f"Created catalog definition {tree} in {self.catalog_filepath}")
@@ -134,9 +139,10 @@ class CatalogsHelper:
 
     def iterate_over_catalogs(self):
         for line in read_lines_sequentially(self.catalog_filepath):
-            if line.startswith(("#", "VERSION", "\n")):
+            line = line.strip()
+            if line.startswith(("#", "VERSION")) or ":" not in line:
                 continue
-            yield line.split("\n")[0]
+            yield line
 
     def catalog_line_from_uuid(self, uuid):
         for line in self.iterate_over_catalogs():
@@ -146,7 +152,7 @@ class CatalogsHelper:
 
     def remove_catalog_by_uuid(self, uuid):
         lines = list(read_lines_sequentially(self.catalog_filepath))
-        with open(self.catalog_filepath, "w") as catalog_file:
+        with open(self.catalog_filepath, "w", encoding="utf-8") as catalog_file:
             for line in lines:
                 if line.startswith(str(uuid)):
                     continue

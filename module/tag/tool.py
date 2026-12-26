@@ -52,12 +52,12 @@ class TagAddOrRemoveOperatorProperties(PropertyGroup, BaseOperatorProps):
     def draw(self, layout, context=None):
         box = layout.box()
         self.tag_collection.draw(box)
-        if self.tag_collection.remove_all:
+        if self.tag_collection.removes_all:
             self.filter_name.draw(box)
 
     @property
     def tags(self):
-        return [t.name for t in self.tag_collection.items if not t.is_empty()]
+        return self.tag_collection.get_valid_tags()
 
     def run_on_asset(self, asset):
         if self.tag_collection.add:
@@ -72,7 +72,7 @@ class TagAddOrRemoveOperatorProperties(PropertyGroup, BaseOperatorProps):
             self.execute_tags(asset_tags)
 
     def execute_tags(self, asset_tags):
-        if self.tag_collection.remove_all:
+        if self.tag_collection.removes_all:
             if self.filter_name.active:
                 tags_to_remove = [
                     t.name

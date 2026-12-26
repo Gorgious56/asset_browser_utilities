@@ -13,7 +13,7 @@ from bpy.props import PointerProperty, StringProperty
 
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator
 from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.file.save import save_file_as
+from asset_browser_utilities.core.file.save import open_empty_file, save_file_as
 
 from asset_browser_utilities.module.convert.gtlf.tool import MODEL_EXTENSIONS, blend_path_for_model, models_of_folder
 
@@ -78,7 +78,7 @@ class ModelConvertOperatorProperties(PropertyGroup, BaseOperatorProps):
             print(f"{blend_file} already exists. Do not overwrite.")
         else:
             # The startup file of the user would end up in the model: its cube would even be joined to it
-            bpy.ops.wm.read_homefile(use_empty=True)
+            open_empty_file()
             import_ops_from_file_extension[self.file_extension](filepath=str(file))
             import_and_clean(
                 file,
