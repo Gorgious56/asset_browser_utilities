@@ -1,9 +1,8 @@
-import re
-
 import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty, BoolProperty, StringProperty
 
+from asset_browser_utilities.core.tool import name_without_duplicate_suffix
 from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
@@ -63,8 +62,7 @@ class NodeTreeMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
                     node_tree_name = node_tree.name
                     if node_tree_name in node_trees_to_name:
                         continue
-                    search = re.search("\.[0-9]+$", node_tree_name)
-                    if search and node_tree_name[0 : search.start()] == node_tree_to_keep.name:
+                    if name_without_duplicate_suffix(node_tree_name) == node_tree_to_keep.name:
                         node_trees_to_override.add(node_tree)
                 for node_tree_to_override in node_trees_to_override:
                     node_tree_to_override.user_remap(node_tree_to_keep)

@@ -2,9 +2,6 @@ from asset_browser_utilities.module.material.tool import get_all_materials_used_
 import bpy
 
 
-INTERVAL_PREVIEW = 0.05
-
-
 def ensure_diffuse_texture_is_selected(asset):
     """Make the texture of the color the active node of each material, so that the preview shows it."""
     for material in get_all_materials_used_by_assets([asset]):
