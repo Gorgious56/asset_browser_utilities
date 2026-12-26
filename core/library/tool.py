@@ -36,13 +36,18 @@ _ID_TYPE_ALIASES = {
 }
 
 
-def _containers_by_type():
-    """Container of bpy.data for each type of data-block, eg. {"material": "materials", "curves": "hair_curves"}."""
-    containers = {
-        prop.fixed_type.identifier.lower(): name
+def _container_properties():
+    """The containers of bpy.data by name. "all_ids" repeats what the others hold."""
+    return {
+        name: prop
         for name, prop in bpy.types.BlendData.bl_rna.properties.items()
         if prop.type == "COLLECTION" and name != "all_ids"
     }
+
+
+def _containers_by_type():
+    """Container of bpy.data for each type of data-block, eg. {"material": "materials", "curves": "hair_curves"}."""
+    containers = {prop.fixed_type.identifier.lower(): name for name, prop in _container_properties().items()}
     return {**containers, **_ID_TYPE_ALIASES}
 
 
@@ -168,11 +173,9 @@ def append_asset(
 
 def iterate_over_containers():
     """Yield (container name, data-block) for every data-block of the current file, eg. ("materials", material)."""
-    for name in dir(bpy.data):
-        container = getattr(bpy.data, name)
-        if isinstance(container, bpy.types.bpy_prop_collection):
-            for block in container:
-                yield name, block
+    for name in _container_properties():
+        for block in getattr(bpy.data, name):
+            yield name, block
 
 
 def iterate_over_all_containers():
