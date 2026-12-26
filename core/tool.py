@@ -1,3 +1,4 @@
+import re
 import uuid
 from .log.logger import Logger
 
@@ -117,6 +118,11 @@ def fill_property_group(group, values):
         else:
             is_enum_flag = prop.type == "ENUM" and prop.is_enum_flag
             setattr(group, name, set(value) if is_enum_flag else value)
+
+
+def name_without_duplicate_suffix(name):
+    """"Wood.001" gives "Wood", the number Blender adds to a name already taken. Other names are unchanged."""
+    return re.sub(r"\.[0-9]+$", "", name)
 
 
 def generate_uuid():

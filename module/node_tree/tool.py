@@ -1,4 +1,4 @@
-import re
+from asset_browser_utilities.core.tool import name_without_duplicate_suffix
 import bpy
 
 
@@ -22,10 +22,8 @@ def get_node_tree_names_with_duplicates(tree_type):
     all_node_trees = set(m.name for m in get_all_node_trees_by_type(tree_type))
     duplicate_trees = set()
     for tree_name in all_node_trees:
-        search = re.search("\.[0-9]+$", tree_name)
-        if search:
-            base_name = tree_name[0 : search.start()]
-            if base_name in all_node_trees:
-                duplicate_trees.add(tree_name[0 : search.start()])
+        base_name = name_without_duplicate_suffix(tree_name)
+        if base_name != tree_name and base_name in all_node_trees:
+            duplicate_trees.add(base_name)
     duplicate_trees.discard("Geometry Nodes")  # We don't want to overwrite plain old node trees. Rename them !
     return sorted(duplicate_trees)
