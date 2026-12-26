@@ -1,65 +1,72 @@
+from collections import defaultdict
+
 import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
 
-from asset_browser_utilities.core.cache.tool import get_current_operator_properties
+from asset_browser_utilities.core.cache.tool import get_from_cache
+from asset_browser_utilities.core.file.save import save_file
 from asset_browser_utilities.core.filter.container import get_all_assets_in_file
-from asset_browser_utilities.core.file.path import open_file_if_different_from_current
-from asset_browser_utilities.core.library.prop import LibraryType
+from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
 from asset_browser_utilities.core.log.logger import Logger
 
-from asset_browser_utilities.module.library.link.prop import AssetLibraryDummy
+from asset_browser_utilities.module.library.link.prop import AssetLibraryDummy, identity, identity_of_data_block
 from asset_browser_utilities.module.library.link.tool import replace_with_asset_dummy, link_from_asset_dummy
-from asset_browser_utilities.module.library.tool import ensure_asset_uuid
 
 
 class AssetUpdateOperatorProperties(PropertyGroup, BaseOperatorProps):
     library: PointerProperty(type=AssetLibraryDummy)
-    link_back: BoolProperty(name="Link Back")
+    link_back: BoolProperty(
+        name="Link Back",
+        description="Replace the copy that gave the new version by a link. Its file is saved, even if the filters "
+        "left it out",
+    )
 
     def draw(self, layout, context=None):
         layout.prop(self, "link_back", icon="LINKED")
-        return
 
-    def init(self, from_current_file=False):
-        self.library.populate()
-        self.root_assets_dummies = [self.library.assets[i.value] for i in self.library.unique_assets_indices]
+    @property
+    def max_processes(self):
+        # Linking back writes the file the new version comes from, which another process may be writing too
+        return 1 if self.link_back else None
+
+    def filter_files(self, files):
+        self.library.populate()  # Here: the library may have been chosen in the dialog
+        return [file for file in files if self.library.assets_to_update(str(file))]
 
     def run_in_file(self, attributes=None):
-        should_save = False
-        all_assets_in_file = list(get_all_assets_in_file())
-        for asset_in_file in all_assets_in_file:
-            asset_in_file_dummy = next(
-                self.library.intersect(
-                    filepath=bpy.data.filepath,
-                    uuid=ensure_asset_uuid(asset_in_file),
-                ),
-                None,
-            )
-            if asset_in_file_dummy in self.root_assets_dummies:
-                other_asset_dummy = next(
-                    (d for d in self.library.by_uuid(asset_in_file_dummy.uuid) if d != asset_in_file_dummy), None
-                )
-                if other_asset_dummy:
-                    Logger.display(
-                        f"Updating root asset {repr(asset_in_file)} with {other_asset_dummy.filepath}/{other_asset_dummy.directory}/{other_asset_dummy.name}"
-                    )
-                    if not replace_with_asset_dummy(other_asset_dummy, asset_in_file, purge=True):
-                        continue
-                    asset_in_file_dummy.name = other_asset_dummy.name
-                    if get_current_operator_properties().link_back:
-                        self.save_file()
-                        open_file_if_different_from_current(other_asset_dummy.filepath)
-                        for asset in list(get_all_assets_in_file()):
-                            if (ensure_asset_uuid(asset)) == other_asset_dummy.uuid:
-                                link_from_asset_dummy(asset_in_file_dummy, asset)
-                                self.save_file(other_asset_dummy.filepath)
-                                break
-                        open_file_if_different_from_current(asset_in_file_dummy.filepath)
-                    else:
-                        should_save = True
-        return should_save
+        pairs = self.library.assets_to_update(bpy.data.filepath)
+        pairs_by_identity = {identity(root): (root, copy) for root, copy in pairs}
+        updated = []
+        for asset in self.get_assets():
+            pair = pairs_by_identity.get(identity_of_data_block(asset))
+            if pair is None:
+                continue
+            root, copy = pair
+            Logger.display(f"Updating root asset {repr(asset)} with {copy.filepath}/{copy.directory}/{copy.name}")
+            if replace_with_asset_dummy(copy, asset, purge=True):
+                updated.append((root, copy))
+        if updated and self.link_back:
+            self._replace_copies_with_links(updated)
+            return False  # Already saved
+        return bool(updated)
+
+    def _replace_copies_with_links(self, updated):
+        remove_backup = get_from_cache(LibraryExportSettings).remove_backup
+        save_file(remove_backup=remove_backup)  # The links need the new version on disk
+        roots_of_file = defaultdict(dict)
+        for root, copy in updated:
+            roots_of_file[copy.filepath][identity(copy)] = root
+        for filepath, roots in roots_of_file.items():
+            bpy.ops.wm.open_mainfile(filepath=filepath)
+            linked = False
+            for asset in list(get_all_assets_in_file()):
+                if root := roots.get(identity_of_data_block(asset)):
+                    link_from_asset_dummy(root, asset)
+                    linked = True
+            if linked:
+                save_file(remove_backup=remove_backup)
 
 
 class ABU_OT_asset_update(Operator, BatchFolderOperator):
@@ -72,18 +79,3 @@ class ABU_OT_asset_update(Operator, BatchFolderOperator):
 
     def invoke(self, context, event):
         return self._invoke(context, filter_assets=True)
-
-    def filter_files(self, files):
-        files = super().filter_files(files)
-        files_to_operate_on = []
-        for file in files:
-            library_dummy = get_current_operator_properties().library
-            asset_dummies_in_file = library_dummy.by_filepath(str(file))
-            for asset_dummy_in_file in asset_dummies_in_file:
-                if asset_dummy_in_file in get_current_operator_properties().root_assets_dummies:
-                    other_asset_dummy = next(
-                        (d for d in library_dummy.by_uuid(asset_dummy_in_file.uuid) if d != asset_dummy_in_file), None
-                    )
-                    if other_asset_dummy:
-                        files_to_operate_on.append(file)
-        return files_to_operate_on

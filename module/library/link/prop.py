@@ -20,6 +20,18 @@ from asset_browser_utilities.core.library.reader import assets_of_blend_file
 from asset_browser_utilities.module.library.tool import ensure_asset_uuid
 
 
+def identity(asset):
+    """What makes two dummies stand for the same asset.
+
+    The uuid alone does not: duplicating an asset in Blender copies it to the variant, which only differs by its name.
+    """
+    return asset.uuid, asset.directory, asset.name
+
+
+def identity_of_data_block(data_block):
+    return ensure_asset_uuid(data_block), get_directory_name(data_block), data_block.name
+
+
 class AssetDummyWithPointer(PropertyGroup):
     asset: PointerProperty(type=AnyID)
     name: StringProperty()
@@ -105,6 +117,53 @@ class AssetLibraryDummy(PropertyGroup):
         self.unique_assets_indices.clear()
         self.init_assets()
         self.init_unique_assets()
+
+    @property
+    def root_assets(self):
+        """The assets the other copies of the library refer to.
+
+        Read from the collections: they reach the processes that handle the files, a Python attribute does not.
+        """
+        return [self.assets[i.value] for i in self.unique_assets_indices]
+
+    def assets_to_link(self, filepath):
+        """(copy, root asset) pairs: the copies held by a file that a link to their root asset can replace."""
+        assets_of_file = list(self.by_filepath(filepath))
+        if len(assets_of_file) < 2:  # A file with a single asset is where this asset lives
+            return []
+        root_assets = self.root_assets
+        roots = {}
+        for root in root_assets:
+            roots.setdefault(identity(root), root)
+        return [
+            (copy, root)
+            for copy in assets_of_file
+            if copy not in root_assets and (root := roots.get(identity(copy))) and root.filepath != filepath
+        ]
+
+    def assets_to_update(self, filepath):
+        """(root asset, newer copy) pairs: the root assets of a file that have a copy in another one.
+
+        A root asset is never taken as the copy: two of them would swap their content.
+        """
+        root_assets = self.root_assets
+        pairs = []
+        for root in self.by_filepath(filepath):
+            if root not in root_assets:
+                continue
+            copies = (a for a in self.copies_of(root) if a.filepath != filepath and a not in root_assets)
+            if copy := next(copies, None):
+                pairs.append((root, copy))
+        return pairs
+
+    def copies_of(self, asset):
+        return (a for a in self.by_uuid(asset.uuid) if identity(a) == identity(asset))
+
+    def location_of(self, asset):
+        """Where to link an asset from: its root asset if there is one, else any copy of it, else None."""
+        root_assets = self.root_assets
+        copies = list(self.copies_of(asset))
+        return next((a for a in copies if a in root_assets), copies[0] if copies else None)
 
     def asset_index(self, asset_search):
         for i, asset in enumerate(self.assets):

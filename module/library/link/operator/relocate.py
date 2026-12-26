@@ -2,7 +2,6 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.library.prop import LibraryType
 from asset_browser_utilities.core.operator.tool import (
     BatchFolderOperator,
@@ -19,15 +18,16 @@ class AssetLinkRelocateOperatorProperties(PropertyGroup, BaseOperatorProps):
     def draw(self, layout, context=None):
         return
 
-    def init(self, from_current_file=False):
-        self.library.populate()
+    def filter_files(self, files):
+        self.library.populate()  # Here: the library may have been chosen in the dialog
+        return files
 
     def run_in_file(self, attributes=None):
         should_save = False
         for blend_data_library in bpy.data.libraries:
             if blend_data_library.is_missing:
                 for asset_dummy in blend_data_library.abu_asset_library_dummy.assets:
-                    corresponding_asset_dummy = next((self.library.by_uuid(asset_dummy.uuid)), None)
+                    corresponding_asset_dummy = self.library.location_of(asset_dummy)
                     if corresponding_asset_dummy:
                         should_save = True
                         link_from_asset_dummy(
@@ -39,7 +39,7 @@ class AssetLinkRelocateOperatorProperties(PropertyGroup, BaseOperatorProps):
                 if linked_asset.is_missing:
                     for linked_asset_dummy in blend_data_library.abu_asset_library_dummy.assets:
                         if linked_asset_dummy.asset.get() == linked_asset:
-                            corresponding_asset_dummy = next((self.library.by_uuid(linked_asset_dummy.uuid)), None)
+                            corresponding_asset_dummy = self.library.location_of(linked_asset_dummy)
                             if corresponding_asset_dummy:
                                 should_save = True
                                 link_from_asset_dummy(corresponding_asset_dummy, linked_asset, purge=True)
