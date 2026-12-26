@@ -95,6 +95,9 @@ class AssetFilterSettings(PropertyGroup):
         self.filter_selection.allow = True
         self.filter_catalog.allow = with_catalog
         self.filter_tag.init()
+        # The list shows a catalog before any was picked: without this, the preset would not remember it
+        if with_catalog and self.filter_catalog.active:
+            self.filter_catalog.keep_choice()
 
     def draw(self, layout, context, for_preferences=False):
         offers_asset_filters = for_preferences or self.filter_assets.only_assets
