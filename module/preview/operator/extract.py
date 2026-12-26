@@ -1,3 +1,4 @@
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -18,35 +19,67 @@ from asset_browser_utilities.core.library.reader import assets_of_blend_file
 from asset_browser_utilities.module.preview.tool import create_image
 
 
-def _stems_of(filepath):
-    """File names, without extension, the previews of the assets of a file would get."""
+MAX_STEM_BYTES = 200  # A file system stops a name at 255 bytes, the extension included
+
+
+def _asset_key(asset):
+    return f"{get_directory_name(asset)}/{asset.name}"
+
+
+def _assets_of(filepath):
+    """(type, name) of the assets of a file, in an order that does not change from one run to the next."""
     try:
         with assets_of_blend_file(filepath) as assets:
-            return {sanitize_file_name(asset.name) for _, asset in assets}
+            return sorted((get_directory_name(asset), asset.name) for _, asset in assets)
     except OSError:
-        return set()  # The process of this file reports the error
+        return []  # The process of this file reports the error
+
+
+def _shortened(stem):
+    """A long path in a suffix must not make a name the file system refuses."""
+    encoded = stem.encode("utf-8")
+    if len(encoded) <= MAX_STEM_BYTES:
+        return stem
+    digest = hashlib.sha1(encoded).hexdigest()[:8]
+    return f"{encoded[:MAX_STEM_BYTES - 9].decode('utf-8', 'ignore')}_{digest}"
+
+
+def _claim(stem, taken):
+    """A name no other preview has. Cases are ignored: they make one file on Windows and macOS."""
+    name, number = _shortened(stem), 1
+    while name.casefold() in taken:
+        number += 1
+        name = _shortened(f"{stem}_{number}")
+    taken.add(name.casefold())
+    return name
 
 
 def _names_at_root(files, root):
-    """{file: {stem: name}} for the stems several files would give to the same preview at the root.
+    """{file: {asset key: name}} of every preview written at the root.
 
-    Cases are ignored: "Wood.png" and "wood.png" are one file on Windows and macOS.
+    An asset keeps its own name, unless several files would use it: then the path of the file is added.
     """
-    stems_by_file = {Path(file): _stems_of(file) for file in files}
-    counts = Counter(folded for stems in stems_by_file.values() for folded in {stem.casefold() for stem in stems})
-    taken = {folded for folded, count in counts.items() if count == 1}
-    names = {}
-    for file, stems in sorted(stems_by_file.items()):
-        for stem in sorted(stems):
-            if counts[stem.casefold()] == 1:
-                continue
-            base = f"{stem}_{'_'.join(file.relative_to(root).with_suffix('').parts)}"
-            name, number = base, 1
-            while name.casefold() in taken:
-                number += 1
-                name = f"{base}_{number}"
-            taken.add(name.casefold())
-            names.setdefault(str(file), {})[stem] = name
+    assets_by_file = {Path(file): _assets_of(file) for file in files}
+    wanted = []  # (is shared, file, key, stem to claim)
+    counts = Counter(
+        folded
+        for assets in assets_by_file.values()
+        for folded in {sanitize_file_name(name).casefold() for _, name in assets}
+    )
+    for file, assets in sorted(assets_by_file.items()):
+        stems_of_this_file = set()
+        for directory, name in assets:
+            stem = sanitize_file_name(name)
+            is_shared = counts[stem.casefold()] > 1
+            target = f"{stem}_{'_'.join(file.relative_to(root).with_suffix('').parts)}" if is_shared else stem
+            if stem.casefold() in stems_of_this_file:  # Two assets of different types
+                target = f"{target}_{directory}"
+            stems_of_this_file.add(stem.casefold())
+            wanted.append((is_shared, str(file), f"{directory}/{name}", target))
+    names, taken = {}, set()
+    # Own names first: a name with a path must not take the one of an asset that is really called so
+    for _, file, key, target in sorted(wanted, key=lambda entry: entry[0]):
+        names.setdefault(file, {})[key] = _claim(target, taken)
     return names
 
 
@@ -84,7 +117,7 @@ class PreviewExtractOperatorProperties(PropertyGroup, BaseOperatorProps):
         if self.place_at_root and library.source != LibraryType.FileCurrent.value:
             folder = library.root_folder
             names = json.loads(self.names_at_root or "{}")
-            stem = names.get(str(Path(bpy.data.filepath)), {}).get(stem, stem)
+            stem = names.get(str(Path(bpy.data.filepath)), {}).get(_asset_key(asset), stem)
         else:
             folder = Path(bpy.data.filepath).parent
         if stem in written:
