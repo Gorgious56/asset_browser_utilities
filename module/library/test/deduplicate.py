@@ -209,6 +209,10 @@ def test_a_linked_object_keeps_the_constraints_and_visibility_of_its_copy(filepa
     folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
     _save_object(folder / "Chair.blend", (0, 0, 0))
     _save_object(folder / "scene.blend", (5, 6, 7))
+    for file in ("Chair.blend", "scene.blend"):
+        bpy.ops.wm.open_mainfile(filepath=str(folder / file))
+        bpy.data.objects["Chair"].constraints.new("LIMIT_ROTATION").name = "Upright"
+        bpy.ops.wm.save_mainfile()
     chair = bpy.data.objects["Chair"]
     chair.constraints.new("LIMIT_LOCATION").name = "Keep on floor"
     chair.delta_location = (1, 0, 0)
@@ -219,9 +223,41 @@ def test_a_linked_object_keeps_the_constraints_and_visibility_of_its_copy(filepa
 
     bpy.ops.wm.open_mainfile(filepath=str(folder / "scene.blend"))
     (linked,) = bpy.data.collections["Room"].objects
-    assert [c.name for c in linked.constraints] == ["Keep on floor"]
+    assert [c.name for c in linked.constraints] == ["Upright", "Keep on floor"]
     assert tuple(linked.delta_location) == (1, 0, 0)
     assert linked.hide_render
+
+
+def _save_collection(filepath):
+    bpy.ops.wm.read_homefile(use_empty=True)
+    set_dressing = bpy.data.collections.new("Desk")
+    set_dressing.asset_mark()
+    set_dressing.asset_data.tags.new(f"{ASSET_TAG_UUID_PREFIX}:6")
+    room = bpy.data.collections.new("Room")
+    bpy.context.scene.collection.children.link(room)
+    room.children.link(set_dressing)
+    bpy.ops.wm.save_as_mainfile(filepath=str(filepath))
+
+
+def test_a_linked_collection_is_not_also_added_at_the_root(filepath):
+    if not can_start_blender():
+        return
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    _save_collection(folder / "Desk.blend")
+    _save_collection(folder / "scene.blend")
+
+    _run(AssetLinkOperatorProperties, folder)
+
+    bpy.ops.wm.open_mainfile(filepath=str(folder / "scene.blend"))
+    assert [c.name for c in bpy.context.scene.collection.children] == ["Room"]
+    assert [c.library is not None for c in bpy.data.collections["Room"].children] == [True]
+
+
+def test_relocate_does_not_choose_between_two_files(filepath):
+    library = _library_of(("Wood", "a/Wood.blend", "1"), ("Wood", "b/Wood.blend", "1"))
+    wanted = library.assets[0]
+
+    assert library.location_of(wanted) is None
 
 
 def _placed_objects(filepath):

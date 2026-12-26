@@ -144,8 +144,13 @@ class AssetLibraryDummy(PropertyGroup):
         return (a for a in self.by_uuid(asset.uuid) if identity(a) == identity(asset))
 
     def location_of(self, asset):
-        """Where to link an asset from: its source if there is one, else any copy of it, else None."""
-        return self.source_of(asset) or next(self.copies_of(asset), None)
+        """Where to link an asset from: its source, or its only copy. None, and logged, when several files could be."""
+        copies = list(self.copies_of(asset))
+        candidates = [a for a in copies if a.is_source] or copies
+        if len(candidates) > 1:
+            files = ", ".join(candidate.filepath for candidate in candidates)
+            Logger.display(f"Not relocated, '{asset.name}' could come from several files: {files}")
+        return candidates[0] if len(candidates) == 1 else None
 
     def by_attribute(self, attr, value):
         for asset in self.assets:

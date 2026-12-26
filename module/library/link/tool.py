@@ -29,14 +29,17 @@ PLACEMENT_ATTRIBUTES = (
 def replace_asset_with_linked_one(
     asset_to_discard, filepath, directory, name, create_liboverrides=False, keep_placement=False
 ):
-    objects_at_root = set(bpy.context.scene.collection.objects)
+    at_root = _root_of_scene(asset_to_discard)
+    linked_before = set(at_root) if at_root is not None else set()
     linked_asset = link_asset(filepath, directory, name, create_liboverrides=create_liboverrides)
     Logger.display(f"Linked Asset '{repr(linked_asset)}' from {filepath}'")
+    # Linking also puts it at the root of the scene, one instance too many when it takes the place of a placed one
+    if keep_placement and at_root is not None and _is_placed(asset_to_discard):
+        if linked_asset not in linked_before and linked_asset in set(at_root):
+            at_root.unlink(linked_asset)
     replacement = linked_asset
     # A copy that is itself linked was placed by the file it comes from: only a local object has its own placement
     if keep_placement and isinstance(asset_to_discard, bpy.types.Object) and asset_to_discard.library is None:
-        if linked_asset not in objects_at_root and linked_asset in set(bpy.context.scene.collection.objects):
-            bpy.context.scene.collection.objects.unlink(linked_asset)  # The override takes the place of the copy
         replacement = _override_in_place_of(linked_asset, asset_to_discard)
     asset_to_discard.asset_clear()
     asset_to_discard.use_fake_user = False
@@ -54,6 +57,22 @@ def replace_asset_with_linked_one(
             break
 
 
+def _root_of_scene(data_block):
+    """What the root of the scene holds of this kind of data, or None if a scene does not hold it."""
+    root = bpy.context.scene.collection
+    if isinstance(data_block, bpy.types.Object):
+        return root.objects
+    if isinstance(data_block, bpy.types.Collection):
+        return root.children
+
+
+def _is_placed(data_block):
+    if isinstance(data_block, bpy.types.Object):
+        return bool(data_block.users_collection)
+    parents = [scene.collection for scene in bpy.data.scenes] + list(bpy.data.collections)
+    return any(data_block in list(parent.children) for parent in parents)
+
+
 def _override_in_place_of(linked_object, replaced):
     """A linked object cannot be moved: its library override stays where the copy it replaces was."""
     name = replaced.name
@@ -63,7 +82,8 @@ def _override_in_place_of(linked_object, replaced):
     for attribute in PLACEMENT_ATTRIBUTES:
         setattr(override, attribute, getattr(replaced, attribute))
     for constraint in replaced.constraints:
-        override.constraints.copy(constraint)
+        if constraint.name not in override.constraints:  # The override has those of the source already
+            override.constraints.copy(constraint)
     return override
 
 
