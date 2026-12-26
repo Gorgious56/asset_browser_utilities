@@ -108,7 +108,7 @@ class AssetFilterSettings(PropertyGroup):
 
         if offers_asset_filters:
             if self.filter_catalog.allow:
-                self.filter_catalog.draw(box, context)
+                self.filter_catalog.draw(box, context, draw_filepath=not for_preferences)  # The path is never copied
             self.filter_tag.draw(box, context)
             self.filter_author.draw(box, context)
             self.filter_license.draw(box, context)
