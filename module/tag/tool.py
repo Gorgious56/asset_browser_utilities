@@ -14,8 +14,8 @@ def get_uuid_from_tag(tag):
     return tag.name.split(":")[-1] if tag else None
 
 
-def get_asset_tag_uuid_name(uuid=None):
-    return f"{ASSET_TAG_UUID_PREFIX}:{uuid or generate_uuid()}"
+def get_asset_tag_uuid_name():
+    return f"{ASSET_TAG_UUID_PREFIX}:{generate_uuid()}"
 
 
 def has_asset_tag_uuid(asset):
@@ -30,14 +30,14 @@ def has_asset_tag(asset, tag_name):
             return tag
 
 
-def set_new_asset_uuid_tag(asset, uuid=None):
-    return asset.asset_data.tags.new(get_asset_tag_uuid_name(uuid))
+def set_new_asset_uuid_tag(asset):
+    return asset.asset_data.tags.new(get_asset_tag_uuid_name())
 
 
-def ensure_asset_has_uuid_tag(asset, uuid=None):
+def ensure_asset_has_uuid_tag(asset):
     if tag := has_asset_tag_uuid(asset):
         return tag
-    return set_new_asset_uuid_tag(asset, uuid)
+    return set_new_asset_uuid_tag(asset)
 
 
 class TagAddOrRemoveOperatorProperties(PropertyGroup, BaseOperatorProps):

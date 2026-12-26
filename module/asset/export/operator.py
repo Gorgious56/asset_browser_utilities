@@ -8,6 +8,7 @@ from asset_browser_utilities.core.cache.tool import get_from_cache
 from asset_browser_utilities.core.file.save import (
     open_empty_file,
     sanitize_filepath,
+    save_file,
     save_file_as,
     save_if_file_exists_and_is_dirty,
 )
@@ -31,6 +32,7 @@ from asset_browser_utilities.module.catalog.tool import CatalogsHelper
 from asset_browser_utilities.module.asset.export.tool import get_exported_asset_filepath
 from asset_browser_utilities.module.library.link.prop import AssetDummy
 from asset_browser_utilities.module.library.link.tool import replace_asset_with_linked_one
+from asset_browser_utilities.module.tag.tool import has_asset_tag_uuid
 
 
 class AssetExportPropertyGroup(PropertyGroup):
@@ -91,7 +93,11 @@ class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
         assets = get_from_cache(AssetFilterSettings).get_objects_that_satisfy_filters()
         self.file_exports.clear()
         catalogs_map = {c[0]: c[1] for c in CatalogsHelper.get_catalogs()}
+        uuids_are_missing = any(not has_asset_tag_uuid(asset) for asset in assets)
         self.ensure_asset_uuids_are_unique()
+        if uuids_are_missing:
+            # The uuid is the identity Link and Update rely on. The processes also read it from the file on disk
+            save_file(remove_backup=get_from_cache(LibraryExportSettings).remove_backup)
         if self.individual_files:
             file_export_filepaths = {}
             for asset in assets:
@@ -113,7 +119,6 @@ class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
                 new_asset = file_export.assets.add()
                 new_asset.name = asset.name
                 new_asset.directory = get_directory_name(asset)
-                new_asset.uuid = ensure_asset_uuid(asset)
         else:
             file_export = self.file_exports.add()
             file_export.filepath = self.export_filepath
@@ -121,7 +126,6 @@ class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
                 new_asset = file_export.assets.add()
                 new_asset.name = asset.name
                 new_asset.directory = get_directory_name(asset)
-                new_asset.uuid = ensure_asset_uuid(asset)
         if not self.overwrite:
             self.discard_assets_already_in_their_target()
 
@@ -167,8 +171,6 @@ class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
             if asset is None:
                 Logger.display(f"Did not export '{asset_dummy.name}' to '{file_export.filepath}'")
             else:
-                # A tag added for this export is not in the source file on disk yet
-                ensure_asset_uuid(asset, asset_dummy.uuid)
                 Logger.display(f"Exported Asset '{repr(asset)}' to '{file_export.filepath}'")
         save_file_as(
             filepath=file_export.filepath,
