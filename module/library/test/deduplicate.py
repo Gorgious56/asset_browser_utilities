@@ -263,6 +263,57 @@ def test_relocate_does_not_choose_between_two_files(filepath):
     assert library.location_of(wanted) is None
 
 
+def _save_wood_using_grain(filepath, *asset_names):
+    """A material and the node group it uses, each marked as an asset when named in `asset_names`."""
+    bpy.ops.wm.read_homefile(use_empty=True)
+    grain = bpy.data.node_groups.new("Grain", "ShaderNodeTree")
+    wood = bpy.data.materials.new("Wood")
+    wood.use_nodes = True
+    wood.node_tree.nodes.new("ShaderNodeGroup").node_tree = grain
+    for data_block, uuid in ((wood, "1"), (grain, "2")):
+        data_block.use_fake_user = True
+        if data_block.name in asset_names:
+            data_block.asset_mark()
+            data_block.asset_data.tags.new(f"{ASSET_TAG_UUID_PREFIX}:{uuid}")
+    bpy.ops.wm.save_as_mainfile(filepath=str(filepath))
+
+
+def _sources(folder):
+    library = _library_of()
+    libraries = bpy.context.preferences.filepaths.asset_libraries
+    added = libraries.new(name="Test library", directory=str(folder))
+    try:
+        get_from_cache(LibraryExportSettings).library_user_path = added.path
+        library.populate()
+    finally:
+        libraries.remove(added)
+    return sorted((Path(a.filepath).name, a.name) for a in library.assets if a.is_source)
+
+
+def test_an_export_that_brings_a_dependency_is_still_a_source(filepath):
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    _save_wood_using_grain(folder / "Wood.blend", "Wood", "Grain")
+    bpy.data.materials.remove(bpy.data.materials["Wood"])
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / "Grain.blend"))
+
+    assert _sources(folder) == [("Grain.blend", "Grain"), ("Wood.blend", "Wood")]
+
+
+def test_a_dependency_without_its_own_file_leaves_no_source(filepath):
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    _save_wood_using_grain(folder / "Wood.blend", "Wood", "Grain")
+
+    assert _sources(folder) == []
+
+
+def test_a_file_that_also_holds_an_unrelated_asset_is_not_a_source(filepath):
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    _save(folder / "Wood.blend", ("Wood", "1", 0.9), ("Steel", "2", 0.3))
+    _save(folder / "Steel.blend", ("Steel", "2", 0.3))
+
+    assert _sources(folder) == [("Steel.blend", "Steel")]
+
+
 def _placed_objects(filepath):
     bpy.ops.wm.open_mainfile(filepath=str(filepath))
     return [
