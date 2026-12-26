@@ -24,3 +24,13 @@ def test_the_catalog_shown_is_the_one_that_filters(filepath):
     bpy.ops.abu.author_set("EXEC_DEFAULT")
 
     assert material.asset_data.author == "Zoé"
+
+
+def test_a_catalog_that_the_library_does_not_have_is_not_replaced_by_another(filepath):
+    TestOperator(filepath, AuthorSetOperatorProperties, filter_assets=True)
+    filter_catalog = get_from_cache(AssetFilterSettings).filter_catalog
+    filter_catalog.catalog_uuid = "catalog of another library"
+
+    filter_catalog.keep_choice()
+
+    assert filter_catalog.catalog_uuid == "catalog of another library"

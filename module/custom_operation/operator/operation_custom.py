@@ -28,6 +28,7 @@ then each operation is applied to the second asset, etc.",
         ),
         get=lambda self: 0,  # Always "NONE": the + and - buttons only trigger the setter
         set=update_operations_amount,
+        options={"SKIP_SAVE"},  # A button, not a setting
     )  # type: ignore
     shown_ops: IntProperty(default=1, min=1)  # type: ignore
     operations: CollectionProperty(type=OperationSetting)  # type: ignore

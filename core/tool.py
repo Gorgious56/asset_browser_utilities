@@ -5,10 +5,11 @@ from .prop import ALPHABET
 from .log.logger import Logger
 
 
-def copy_property_group(source, target):
+def copy_property_group(source, target, keep_untouched_groups=False):
     """Make a property group, and the ones it contains, hold what "source" holds.
 
     A value that was never set on "source" goes back to its default on "target".
+    With "keep_untouched_groups", a group in which "source" holds nothing keeps what "target" has.
     A class names in NOT_COPIED what belongs to the dialog that is open rather than to the user's choices.
     """
     excluded = getattr(source, "NOT_COPIED", ())
@@ -17,13 +18,29 @@ def copy_property_group(source, target):
         if name == "rna_type" or name in excluded:
             continue
         if prop.type == "POINTER":
-            copy_property_group(getattr(source, name), getattr(target, name))
+            group = getattr(source, name)
+            if not keep_untouched_groups or _holds_a_value(property_group_to_dict(group)):
+                copy_property_group(group, getattr(target, name))
         elif prop.type == "COLLECTION":
             _copy_collection(getattr(source, name), getattr(target, name))
         elif not source.is_property_set(name):
             target.property_unset(name)
         else:
             _copy_value(prop, source, target)
+
+
+def _holds_a_value(values):
+    """Whether what property_group_to_dict returned holds anything that was set."""
+    if isinstance(values, dict):
+        return any(_holds_a_value(value) for value in values.values())
+    if isinstance(values, list):
+        return any(_holds_a_value(value) if isinstance(value, dict) else True for value in values)
+    return True
+
+
+def _is_choice_gone(prop, value):
+    """A dynamic list that no longer has the chosen item reads as an empty text."""
+    return prop.type == "ENUM" and not value and not prop.is_enum_flag
 
 
 def _copy_collection(source, target):
@@ -43,12 +60,12 @@ def _copy_value(prop, source, target):
     name = prop.identifier
     value = getattr(source, name)
     try:
-        if prop.type == "ENUM" and not value and not prop.is_enum_flag:
-            raise TypeError  # The list is dynamic and no longer has the chosen item
+        if _is_choice_gone(prop, value):
+            raise TypeError
         setattr(target, name, value)
     except TypeError:
         target.property_unset(name)
-        Logger.display(f"The saved choice of '{name}' is not available here: it was left out")
+        Logger.display(f"The saved choice of '{name}' is not available here")
 
 
 _KEPT_STRINGS = {}
@@ -83,8 +100,8 @@ def property_group_to_dict(group):
             values[name] = [property_group_to_dict(item) for item in getattr(group, name)]
         elif group.is_property_set(name):
             value = getattr(group, name)
-            if prop.type == "ENUM" and not value and not prop.is_enum_flag:
-                continue  # The list is dynamic and no longer has the chosen item
+            if _is_choice_gone(prop, value):
+                continue
             values[name] = list(value) if isinstance(value, set) or getattr(prop, "is_array", False) else value
     return values
 

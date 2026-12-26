@@ -50,9 +50,3 @@ def can_preview_be_generated(asset):
 def create_image(name, width, height, alpha=True):
     img = bpy.data.images.new(name=name, width=width, height=height, alpha=alpha)
     return img
-
-
-def sanitize_file_name(name):
-    for character in '/\\:|"!?<>*':
-        name = name.replace(character, "_")
-    return name

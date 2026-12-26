@@ -64,7 +64,9 @@ def update_preset(self, context):
     copy_property_group(preset.asset_filter_settings, get_from_cache(AssetFilterSettings))
     current_op_properties = get_current_operator_properties()
     if current_op_properties is not None:
-        copy_property_group(preset.get(type(current_op_properties)), current_op_properties)
+        # What was typed in the dialog the last time stays, unless the preset has something to put there
+        source = preset.get(type(current_op_properties))
+        copy_property_group(source, current_op_properties, keep_untouched_groups=True)
 
 
 class BatchFolderOperator(ImportHelper):
@@ -127,8 +129,7 @@ class BatchFolderOperator(ImportHelper):
     def _invoke_without_asset_filters(self, context):
         """For the operations that do not read the assets: a filter would be offered and do nothing."""
         # The selection of the Asset Browser still chooses which external files are processed
-        source = self.source or get_from_cache(LibraryExportSettings).source  # Not applied to the settings yet
-        is_current_file = source == LibraryType.FileCurrent.value
+        is_current_file = self._requested_source() == LibraryType.FileCurrent.value
         return self._invoke(context, filter_type=False, filter_name=False, filter_selection=not is_current_file)
 
     def set_current_operator(self):
@@ -143,11 +144,14 @@ class BatchFolderOperator(ImportHelper):
             else:
                 current_operator_settings.init()
 
+    def _requested_source(self):
+        """The source the menu asked for. Without one, that of the operation before."""
+        return self.source or get_from_cache(LibraryExportSettings).source
+
     def init_library_settings(self, allow_remove_backup):
         library_settings = get_from_cache(LibraryExportSettings)
         library_settings.init(remove_backup_allow=allow_remove_backup)
-        if self.source != "":
-            library_settings.source = self.source
+        library_settings.source = self._requested_source()
         library_settings.filepath_start = bpy.data.filepath
         return library_settings
 

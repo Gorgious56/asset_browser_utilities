@@ -42,8 +42,9 @@ class FilterCatalog(PropertyGroup):
 
     def keep_choice(self):
         """Write down the catalog that the list shows. Picking it writes it too, but the list may be left as it is, and
-        the processes only get what is written."""
-        if self.catalog:
+        the processes only get what is written. One already written stays: it may come from a preset made for a catalog
+        that this library does not have, and then nothing matches."""
+        if not self.catalog_uuid and self.catalog:
             self.catalog_uuid = self.catalog
 
     def draw_filepath(self, layout):

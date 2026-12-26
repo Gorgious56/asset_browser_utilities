@@ -85,3 +85,14 @@ def test_a_preset_leaves_the_state_of_a_run_alone(filepath):
     open_dialog(ABU_OT_asset_export, op_props)
 
     assert [export.filepath for export in op_props.file_exports] == ["running.blend"]
+
+
+def test_what_was_typed_in_the_dialog_is_still_there_the_next_time(filepath):
+    TestOperator(filepath, TagAddOrRemoveOperatorProperties)
+    op_props = get_from_cache(TagAddOrRemoveOperatorProperties)
+    op_props.init(add=True)
+    op_props.tag_collection.items[0].name = "chair"
+
+    open_dialog(ABU_OT_tag_add, op_props)
+
+    assert op_props.tags == ["chair"]
