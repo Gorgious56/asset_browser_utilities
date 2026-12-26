@@ -144,10 +144,10 @@ def test_relocate_links_again_to_the_moved_asset_and_not_to_a_stale_copy(filepat
     if not can_start_blender():
         return
     folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
-    _save(folder / "a_old.blend", ("Wood", "1", 0.05), ("Wood dark", "1", 0.2))
     _save(folder / "wood.blend", ("Wood", "1", 0.9))
     _save(folder / "scene.blend", ("Wood", "1", 0.1), ("Steel", "2", 0.3))
     _run(AssetLinkOperatorProperties, folder)
+    _save(folder / "a_old.blend", ("Wood", "1", 0.05), ("Wood dark", "1", 0.2))
     (folder / "moved").mkdir()
     (folder / "wood.blend").rename(folder / "moved" / "wood.blend")
 
@@ -156,21 +156,121 @@ def test_relocate_links_again_to_the_moved_asset_and_not_to_a_stale_copy(filepat
     assert _materials_used(folder / "scene.blend")["user of Wood"] == (0.9, "wood.blend")
 
 
+def test_update_does_nothing_when_several_copies_differ(filepath):
+    if not can_start_blender():
+        return
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    _save(folder / "wood.blend", ("Wood", "1", 0.9))
+    for name, roughness in (("old scene.blend", 0.9), ("new scene.blend", 0.1)):
+        _save(folder / name, ("Wood", "1", roughness), ("Steel", "2", 0.3))
+    library = _library_of()
+    libraries = bpy.context.preferences.filepaths.asset_libraries
+    added = libraries.new(name="Test library", directory=str(folder))
+    try:
+        get_from_cache(LibraryExportSettings).library_user_path = added.path
+        library.populate()
+    finally:
+        libraries.remove(added)
+
+    assert library.assets_to_update(str(folder / "wood.blend")) == []
+
+
+def _save_object(filepath, location):
+    bpy.ops.wm.read_homefile(use_empty=True)
+    chair = bpy.data.objects.new("Chair", bpy.data.meshes.new("Chair"))
+    chair.asset_mark()
+    chair.asset_data.tags.new(f"{ASSET_TAG_UUID_PREFIX}:5")
+    chair.location = location
+    room = bpy.data.collections.new("Room")
+    bpy.context.scene.collection.children.link(room)
+    room.objects.link(chair)
+    bpy.ops.wm.save_as_mainfile(filepath=str(filepath))
+
+
+def test_link_keeps_an_object_that_was_already_linked_at_the_root(filepath):
+    if not can_start_blender():
+        return
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    _save_object(folder / "Chair.blend", (0, 0, 0))
+    _save_object(folder / "scene.blend", (5, 6, 7))
+    with bpy.data.libraries.load(str(folder / "Chair.blend"), link=True) as (_, data_to):
+        data_to.objects = ["Chair"]
+    bpy.context.scene.collection.objects.link(data_to.objects[0])
+    bpy.ops.wm.save_mainfile()
+
+    _run(AssetLinkOperatorProperties, folder)
+
+    assert sorted(name for _, name, _, _ in _placed_objects(folder / "scene.blend")) == ["Chair", "Chair"]
+
+
+def test_a_linked_object_keeps_the_constraints_and_visibility_of_its_copy(filepath):
+    if not can_start_blender():
+        return
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir))
+    _save_object(folder / "Chair.blend", (0, 0, 0))
+    _save_object(folder / "scene.blend", (5, 6, 7))
+    chair = bpy.data.objects["Chair"]
+    chair.constraints.new("LIMIT_LOCATION").name = "Keep on floor"
+    chair.delta_location = (1, 0, 0)
+    chair.hide_render = True
+    bpy.ops.wm.save_mainfile()
+
+    _run(AssetLinkOperatorProperties, folder)
+
+    bpy.ops.wm.open_mainfile(filepath=str(folder / "scene.blend"))
+    (linked,) = bpy.data.collections["Room"].objects
+    assert [c.name for c in linked.constraints] == ["Keep on floor"]
+    assert tuple(linked.delta_location) == (1, 0, 0)
+    assert linked.hide_render
+
+
+def _placed_objects(filepath):
+    bpy.ops.wm.open_mainfile(filepath=str(filepath))
+    return [
+        (collection.name, o.name, tuple(round(v) for v in o.location), Path(o.data.library.filepath).parent.name)
+        for collection in (bpy.context.scene.collection, *bpy.data.collections)
+        for o in collection.objects
+    ]
+
+
+def test_a_linked_object_stays_where_its_copy_was_even_after_a_relocate(filepath):
+    if not can_start_blender():
+        return
+    folder = Path(tempfile.mkdtemp(dir=bpy.app.tempdir)) / "library"
+    (folder / "moved").mkdir(parents=True)
+    _save_object(folder / "Chair.blend", (0, 0, 0))
+    _save_object(folder / "scene.blend", (5, 6, 7))
+
+    _run(AssetLinkOperatorProperties, folder)
+    linked = _placed_objects(folder / "scene.blend")
+    (folder / "Chair.blend").rename(folder / "moved" / "Chair.blend")
+    _run(AssetLinkRelocateOperatorProperties, folder)
+
+    assert linked == [("Room", "Chair", (5, 6, 7), "library")]
+    assert _placed_objects(folder / "scene.blend") == [("Room", "Chair", (5, 6, 7), "moved")]
+
+
 def _library_of(*assets):
     """Fill the library of an operation with (name, file, uuid) assets."""
     library = get_from_cache(AssetLinkOperatorProperties).library
     library.assets.clear()
-    library.unique_assets_indices.clear()
     for name, file, uuid in assets:
         library.assets.add().init(file, "material", name, "materials", uuid)
-    library.init_unique_assets()
+    library.mark_sources()
     return library
 
 
-def test_two_files_that_each_hold_only_an_asset_are_not_swapped(filepath):
-    library = _library_of(("Wood", "a.blend", "1"), ("Wood", "b.blend", "1"))
+def test_two_source_files_of_an_asset_are_not_swapped(filepath):
+    library = _library_of(("Wood", "a/Wood.blend", "1"), ("Wood", "b/Wood.blend", "1"))
 
-    assert library.assets_to_update("a.blend") == []
+    assert library.assets_to_update("a/Wood.blend") == []
+
+
+def test_a_scene_that_only_holds_an_asset_is_not_taken_for_its_source(filepath):
+    library = _library_of(("Wood", "Wood.blend", "1"), ("Wood", "scene.blend", "1"))
+
+    assert [source.filepath for _, source in library.assets_to_link("scene.blend")] == ["Wood.blend"]
+    assert library.assets_to_link("Wood.blend") == []
 
 
 def test_link_does_not_take_a_variant_for_a_copy(filepath):

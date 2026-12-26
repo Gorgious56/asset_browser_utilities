@@ -14,14 +14,13 @@ def is_ascii_alnum(character):
     return "A" <= character <= "Z" or "a" <= character <= "z" or "0" <= character <= "9"
 
 
+def sanitize_stem(stem, replace_with="_"):
+    return "".join(char if is_ascii_alnum(char) else replace_with for char in stem).strip()
+
+
 def sanitize_filepath(filepath, replace_with="_"):
     filepath_pathlib = Path(filepath)
-    stem = filepath_pathlib.stem
-    new_stem = ""
-    for char in stem:
-        new_stem += char if is_ascii_alnum(char) else replace_with
-    filepath_pathlib = filepath_pathlib.with_stem(new_stem.strip())
-    return str(filepath_pathlib)
+    return str(filepath_pathlib.with_stem(sanitize_stem(filepath_pathlib.stem, replace_with)))
 
 
 def switch_to_asset_workspace():
