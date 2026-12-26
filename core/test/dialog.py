@@ -5,10 +5,10 @@ from types import SimpleNamespace
 from asset_browser_utilities.core.operator.tool import BatchFolderOperator
 
 
-def open_dialog(operator_class, operator_settings, preset="ABU_DEFAULT"):
+def open_dialog(operator_class, operator_settings, preset="ABU_DEFAULT", source=""):
     """Open a dialog as the menu does. Blender only calls "invoke" with a window: this stands in for it."""
     dialog = BatchFolderOperator()
-    dialog.source, dialog.preset, dialog.operator_settings = "", preset, operator_settings
+    dialog.source, dialog.preset, dialog.operator_settings = source, preset, operator_settings
     window_manager = SimpleNamespace(
         invoke_props_dialog=lambda operator: {"RUNNING_MODAL"},
         fileselect_add=lambda operator: None,

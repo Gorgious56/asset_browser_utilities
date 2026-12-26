@@ -64,6 +64,8 @@ class AssetDummy(PropertyGroup):
 
 
 class AssetLibraryDummy(PropertyGroup):
+    NOT_COPIED = ("assets", "unique_assets_indices")  # Read from the library, not chosen
+
     assets: CollectionProperty(type=AssetDummy)
     unique_assets_indices: CollectionProperty(type=IntPropertyCollection)
 

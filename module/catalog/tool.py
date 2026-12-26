@@ -154,7 +154,7 @@ class CatalogsHelper:
         lines = list(read_lines_sequentially(self.catalog_filepath))
         with open(self.catalog_filepath, "w", encoding="utf-8") as catalog_file:
             for line in lines:
-                if line.startswith(str(uuid)):
+                if line.strip().startswith(str(uuid)):
                     continue
                 catalog_file.write(line)
 

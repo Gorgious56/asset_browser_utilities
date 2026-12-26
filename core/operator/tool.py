@@ -127,7 +127,8 @@ class BatchFolderOperator(ImportHelper):
     def _invoke_without_asset_filters(self, context):
         """For the operations that do not read the assets: a filter would be offered and do nothing."""
         # The selection of the Asset Browser still chooses which external files are processed
-        is_current_file = get_from_cache(LibraryExportSettings).source == LibraryType.FileCurrent.value
+        source = self.source or get_from_cache(LibraryExportSettings).source  # Not applied to the settings yet
+        is_current_file = source == LibraryType.FileCurrent.value
         return self._invoke(context, filter_type=False, filter_name=False, filter_selection=not is_current_file)
 
     def set_current_operator(self):
@@ -158,6 +159,7 @@ class BatchFolderOperator(ImportHelper):
 
     def execute(self, context):
         self.write_filepath_to_cache()
+        get_from_cache(AssetFilterSettings).filter_catalog.keep_choice()
         refusal = self.get_refusal()
         if refusal:
             self.report({"ERROR"}, refusal)

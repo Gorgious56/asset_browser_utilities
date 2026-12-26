@@ -24,6 +24,7 @@ def test_a_new_file_only_holds_what_was_exported(filepath):
     test_op.op_props.individual_files = False
     test_op.op_props.export_filepath = str(target)
     test_op.op_props.init_before_exec()
+    uuid_tag = bpy.data.materials["Wood"].asset_data.tags[0].name
     # The process that writes a new target starts on the startup file
     bpy.ops.wm.read_homefile()
 
@@ -32,6 +33,8 @@ def test_a_new_file_only_holds_what_was_exported(filepath):
     bpy.ops.wm.open_mainfile(filepath=str(target))
     assert not bpy.data.objects
     assert [material.name for material in bpy.data.materials if material.asset_data] == ["Wood"]
+    # The uuid was added by the export, after the source file was saved
+    assert [tag.name for tag in bpy.data.materials["Wood"].asset_data.tags] == [uuid_tag]
 
 
 def test_a_file_that_was_never_saved_is_refused(filepath):

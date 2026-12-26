@@ -39,6 +39,9 @@ class AssetExportPropertyGroup(PropertyGroup):
 
 
 class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
+    # State of a run, not choices: a batch that is running still reads it
+    NOT_COPIED = ("file_exports", "source_filepath", "export_root_folder", "export_filepath")
+
     individual_files: BoolProperty(
         name="Place Assets in Individual Files",
         description="If this is ON, each asset will be exported to an individual file in the target directory.\
@@ -164,6 +167,8 @@ class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
             if asset is None:
                 Logger.display(f"Did not export '{asset_dummy.name}' to '{file_export.filepath}'")
             else:
+                # A tag added for this export is not in the source file on disk yet
+                ensure_asset_uuid(asset, asset_dummy.uuid)
                 Logger.display(f"Exported Asset '{repr(asset)}' to '{file_export.filepath}'")
         save_file_as(
             filepath=file_export.filepath,

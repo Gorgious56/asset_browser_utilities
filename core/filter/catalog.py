@@ -40,6 +40,12 @@ class FilterCatalog(PropertyGroup):
     def catalog_attribute(self):
         return "catalog_from_current_file" if self.from_current_file else "catalog_from_definition"
 
+    def keep_choice(self):
+        """Write down the catalog that the list shows. Picking it writes it too, but the list may be left as it is, and
+        the processes only get what is written."""
+        if self.catalog:
+            self.catalog_uuid = self.catalog
+
     def draw_filepath(self, layout):
         layout.prop(self, "catalog_filepath", icon="FILEBROWSER")
 

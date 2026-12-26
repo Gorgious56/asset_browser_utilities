@@ -7,6 +7,7 @@ from asset_browser_utilities.core.preferences.tool import get_preferences
 from asset_browser_utilities.core.test.dialog import open_dialog
 from asset_browser_utilities.core.test.prop import TestOperator
 from asset_browser_utilities.core.tool import property_group_to_dict
+from asset_browser_utilities.module.asset.export.operator import ABU_OT_asset_export, AssetExportOperatorProperties
 from asset_browser_utilities.module.author.set import ABU_OT_author_set, AuthorSetOperatorProperties
 from asset_browser_utilities.module.tag.operator.add import ABU_OT_tag_add
 from asset_browser_utilities.module.tag.tool import TagAddOrRemoveOperatorProperties
@@ -73,3 +74,14 @@ def test_the_defaults_go_to_the_operator_that_is_being_opened(filepath):
         assert get_from_cache(AuthorSetOperatorProperties).author == "Default author"
     finally:
         defaults.property_unset("author")
+
+
+def test_a_preset_leaves_the_state_of_a_run_alone(filepath):
+    TestOperator(filepath, AssetExportOperatorProperties)
+    op_props = get_from_cache(AssetExportOperatorProperties)
+    op_props.file_exports.clear()
+    op_props.file_exports.add().filepath = "running.blend"
+
+    open_dialog(ABU_OT_asset_export, op_props)
+
+    assert [export.filepath for export in op_props.file_exports] == ["running.blend"]
