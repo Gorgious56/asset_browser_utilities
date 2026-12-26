@@ -18,16 +18,6 @@ Blender does not update by itself : when a new release is out it shows it in `Ge
 
 Without online access, download the zip of a release, then in `Get Extensions` open the menu at the top right and choose `Install from Disk...`. A copy installed this way gets no update.
 
-## Publishing a release
-
-For maintainers.
-
-1. Raise `version` in `blender_manifest.toml` and merge it into `main`.
-2. In the `Actions` tab, run the `Release` workflow on `main`. It runs the tests, builds the zip and `index.json`, and attaches both to a draft release.
-3. Edit the notes of the draft, then publish it as the latest release, **not** as a pre-release : Blender reads the latest release only.
-
-To withdraw a release, delete it : Blender then offers the version of the previous release that has an `index.json`.
-
 Features removed because Blender now covers them :
 
 | Removed feature | In Blender |
@@ -164,3 +154,13 @@ Use the custom operation standalone
 
 ![animation](https://github.com/Gorgious56/asset_browser_utilities/assets/25156105/91f0a226-26dd-482d-af7b-8801271892a4)
 
+
+## Publishing a release
+
+For maintainers.
+
+1. Raise `version` in `blender_manifest.toml` and merge it into `main`.
+2. In the `Actions` tab, run the `Release` workflow on `main`. It runs the tests, builds the zip and `index.json`, and attaches both to a draft release.
+3. Edit the notes of the draft, then publish it as the latest release, **not** as a pre-release : Blender reads the latest release only.
+
+To withdraw a release, delete it : Blender then offers the version of the previous release that has an `index.json`.

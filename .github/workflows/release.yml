@@ -21,11 +21,14 @@ jobs:
       BLENDER_VERSION: 5.2.6
       # From https://download.blender.org/release/Blender5.2/blender-5.2.6.sha256
       BLENDER_SHA256: cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Check that the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("blender_manifest.toml", "rb"))["version"])')
           # Releases include drafts; tags cover a version published without a release.
@@ -57,6 +60,8 @@ jobs:
           "$BLENDER" --command extension server-generate --repo-dir "$RUNNER_TEMP/dist"
 
       - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$VERSION" "$RUNNER_TEMP"/dist/*.zip "$RUNNER_TEMP/dist/index.json" \
             --draft --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
