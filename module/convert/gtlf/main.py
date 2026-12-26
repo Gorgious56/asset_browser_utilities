@@ -26,10 +26,6 @@ import_ops_from_file_extension = {
 }
 
 
-class StrProperty(PropertyGroup):
-    pass
-
-
 class ModelConvertOperatorProperties(PropertyGroup, BaseOperatorProps):
     file_extension: bpy.props.EnumProperty(
         items=tuple((file_type,) * 3 for file_type in MODEL_EXTENSIONS),

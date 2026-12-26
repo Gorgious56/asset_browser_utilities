@@ -1,7 +1,4 @@
-from collections import ChainMap
-import random
 import uuid
-from .prop import ALPHABET
 from .log.logger import Logger
 
 
@@ -122,12 +119,5 @@ def fill_property_group(group, values):
             setattr(group, name, set(value) if is_enum_flag else value)
 
 
-def generate_uuid(length=12):
+def generate_uuid():
     return uuid.uuid4()
-    return "".join(random.choices(ALPHABET, k=length))
-
-
-def all_annotations(cls) -> ChainMap:
-    """Returns a dictionary-like ChainMap that includes annotations for all
-    attributes defined in cls or inherited from superclasses."""
-    return ChainMap(*(c.__annotations__ for c in cls.__mro__ if "__annotations__" in c.__dict__))
