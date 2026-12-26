@@ -21,7 +21,7 @@ from asset_browser_utilities.core.cache.prop import Cache
 
 def register():
     auto_load.init()
-    Cache.init()
+    Cache.init(auto_load.modules)
     auto_load.register()
 
 
