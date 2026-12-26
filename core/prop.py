@@ -2,17 +2,13 @@ import string
 
 import bpy
 from bpy.types import PropertyGroup
-from bpy.props import IntProperty, PointerProperty
+from bpy.props import PointerProperty
 
 ALPHABET = string.ascii_lowercase + string.digits
 
 
 class StringPropertyCollection(PropertyGroup):
     pass
-
-
-class IntPropertyCollection(PropertyGroup):
-    value: IntProperty(min=0)
 
 
 class AnyID(PropertyGroup):
