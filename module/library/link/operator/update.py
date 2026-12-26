@@ -44,7 +44,7 @@ class AssetUpdateOperatorProperties(PropertyGroup, BaseOperatorProps):
             if pair is None:
                 continue
             root, copy = pair
-            Logger.display(f"Updating root asset {repr(asset)} with {copy.filepath}/{copy.directory}/{copy.name}")
+            Logger.display(f"Updating source asset {repr(asset)} with {copy.filepath}/{copy.directory}/{copy.name}")
             if replace_with_asset_dummy(copy, asset, purge=True):
                 updated.append((root, copy))
         if updated and self.link_back:

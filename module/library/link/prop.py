@@ -1,13 +1,14 @@
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter
 
 import bpy
 from bpy.types import PropertyGroup
-from bpy.props import StringProperty, CollectionProperty, PointerProperty
+from bpy.props import BoolProperty, StringProperty, CollectionProperty, PointerProperty
 
-from asset_browser_utilities.core.prop import IntPropertyCollection, AnyID
+from asset_browser_utilities.core.prop import AnyID
 from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.cache.tool import get_from_cache
+from asset_browser_utilities.core.file.save import sanitize_stem
 from asset_browser_utilities.core.library.prop import LibraryExportSettings
 from asset_browser_utilities.core.library.tool import (
     get_directory_name,
@@ -29,7 +30,16 @@ def identity(asset):
 
 
 def identity_of_data_block(data_block):
+    """None for linked data: a file only holds a copy of an asset when the data is its own."""
+    if data_block.library is not None:
+        return None
     return ensure_asset_uuid(data_block), get_directory_name(data_block), data_block.name
+
+
+def is_named_after(filepath, asset_name):
+    """Export replaces what a file name cannot hold. The case is ignored, as some file systems do."""
+    names = (asset_name, sanitize_stem(asset_name))
+    return Path(filepath).stem.casefold() in (name.casefold() for name in names)
 
 
 class AssetDummyWithPointer(PropertyGroup):
@@ -51,6 +61,7 @@ class AssetDummy(PropertyGroup):
     filepath: StringProperty()
     blenddata_name: StringProperty()
     uuid: StringProperty()
+    is_source: BoolProperty()
 
     def init(self, blend_filepath, directory, name, blenddata_name, uuid) -> None:
         self.name = name
@@ -67,7 +78,6 @@ class AssetLibraryDummy(PropertyGroup):
     NOT_COPIED = ("assets", "unique_assets_indices")  # Read from the library, not chosen
 
     assets: CollectionProperty(type=AssetDummy)
-    unique_assets_indices: CollectionProperty(type=IntPropertyCollection)
 
     def init_assets(self):
         library_settings = get_from_cache(LibraryExportSettings)
@@ -91,87 +101,58 @@ class AssetLibraryDummy(PropertyGroup):
                         ensure_asset_uuid(asset),
                     )
 
-    def init_unique_assets(self):
-        unique_uuids = []
-        filepath_to_assets_map = self.filepath_to_assets_map()
-        while True:
-            for filepath, assets in filepath_to_assets_map.items():
-                if len(assets) == 0:
-                    del filepath_to_assets_map[filepath]
-                    break
-                elif len(assets) == 1:
-                    self.unique_assets_indices.add().value = self.asset_index(assets[0])
-                    unique_uuids.append(assets[0].uuid)
-                    del filepath_to_assets_map[filepath]
-                    break
-                assets_before = len(assets)
-                filepath_to_assets_map[filepath] = [a for a in assets if a.uuid not in unique_uuids]
-                if assets_before != len(filepath_to_assets_map[filepath]):
-                    break
-            else:
-                for filepath, assets in filepath_to_assets_map.items():
-                    for asset in assets:
-                        self.unique_assets_indices.add().value = self.asset_index(asset)
-                break
-
     def populate(self):
         self.assets.clear()
-        self.unique_assets_indices.clear()
         self.init_assets()
-        self.init_unique_assets()
+        self.mark_sources()
 
-    @property
-    def root_assets(self):
-        """The assets the other copies of the library refer to.
+    def mark_sources(self):
+        """A source is held by its own file: it only holds this one and is named after it, as Export creates them."""
+        assets_per_file = Counter(asset.filepath for asset in self.assets)
+        for asset in self.assets:
+            asset.is_source = assets_per_file[asset.filepath] == 1 and is_named_after(asset.filepath, asset.name)
 
-        Read from the collections: they reach the processes that handle the files, a Python attribute does not.
-        """
-        return [self.assets[i.value] for i in self.unique_assets_indices]
+    def source_of(self, asset):
+        """The asset the other copies of this one refer to, or None when there is none or several."""
+        sources = [a for a in self.copies_of(asset) if a.is_source]
+        return sources[0] if len(sources) == 1 else None
 
     def assets_to_link(self, filepath):
-        """(copy, root asset) pairs: the copies held by a file that a link to their root asset can replace."""
-        assets_of_file = list(self.by_filepath(filepath))
-        if len(assets_of_file) < 2:  # A file with a single asset is where this asset lives
-            return []
-        root_assets = self.root_assets
-        roots = {}
-        for root in root_assets:
-            roots.setdefault(identity(root), root)
+        """(copy, source asset) pairs: the copies held by a file that a link to their source can replace."""
         return [
-            (copy, root)
-            for copy in assets_of_file
-            if copy not in root_assets and (root := roots.get(identity(copy))) and root.filepath != filepath
+            (copy, source)
+            for copy in self.by_filepath(filepath)
+            if (source := self.source_of(copy)) and source.filepath != filepath
         ]
 
     def assets_to_update(self, filepath):
-        """(root asset, newer copy) pairs: the root assets of a file that have a copy in another one.
+        """(source asset, copy) pairs: the sources held by a file that have exactly one copy elsewhere.
 
-        A root asset is never taken as the copy: two of them would swap their content.
+        Blender does not date assets: with several copies, nothing tells which one is the new version.
         """
-        root_assets = self.root_assets
         pairs = []
-        for root in self.by_filepath(filepath):
-            if root not in root_assets:
+        for asset in self.by_filepath(filepath):
+            if self.source_of(asset) != asset:
                 continue
-            copies = (a for a in self.copies_of(root) if a.filepath != filepath and a not in root_assets)
-            if copy := next(copies, None):
-                pairs.append((root, copy))
+            copies = [a for a in self.copies_of(asset) if a.filepath != filepath]
+            if len(copies) == 1:
+                pairs.append((asset, copies[0]))
+            elif copies:
+                files = ", ".join(copy.filepath for copy in copies)
+                Logger.display(f"Not updated, '{asset.name}' has several copies: {files}")
         return pairs
 
     def copies_of(self, asset):
         return (a for a in self.by_uuid(asset.uuid) if identity(a) == identity(asset))
 
     def location_of(self, asset):
-        """Where to link an asset from: its root asset if there is one, else any copy of it, else None."""
-        root_assets = self.root_assets
+        """Where to link an asset from: its source, or its only copy. None, and logged, when several files could be."""
         copies = list(self.copies_of(asset))
-        return next((a for a in copies if a in root_assets), copies[0] if copies else None)
-
-    def asset_index(self, asset_search):
-        for i, asset in enumerate(self.assets):
-            if asset == asset_search:
-                return i
-        return -1
+        candidates = [a for a in copies if a.is_source] or copies
+        if len(candidates) > 1:
+            files = ", ".join(candidate.filepath for candidate in candidates)
+            Logger.display(f"Not relocated, '{asset.name}' could come from several files: {files}")
+        return candidates[0] if len(candidates) == 1 else None
 
     def by_attribute(self, attr, value):
         for asset in self.assets:
@@ -204,12 +185,6 @@ class AssetLibraryDummy(PropertyGroup):
         assets = set(self.by_name(name))
         assets.intersection_update(self.by_attribute("blenddata_name", blenddata_name))
         yield from assets
-
-    def filepath_to_assets_map(self):
-        filepath_to_assets_map = defaultdict(list)
-        for asset in self.assets:
-            filepath_to_assets_map[asset.filepath].append(asset)
-        return filepath_to_assets_map
 
     def by_filepath(self, filepath=None):
         yield from self.by_attribute("filepath", filepath)
