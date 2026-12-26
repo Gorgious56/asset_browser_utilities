@@ -47,3 +47,21 @@ def test_the_source_file_is_not_rewritten_when_its_assets_have_a_uuid(filepath):
     _prepare_export(filepath, source)
 
     assert source.stat().st_mtime_ns == saved_at
+
+
+def test_no_uuid_is_left_behind_when_the_source_file_cannot_be_saved(filepath):
+    source = _new_source()
+    test_op = TestOperator(filepath, AssetExportOperatorProperties, filter_assets=True, filter_types={"materials"})
+    bpy.ops.wm.open_mainfile(filepath=str(source))
+    test_op.op_props.individual_files = False
+    test_op.op_props.export_filepath = str(source.parent / "target.blend")
+    source.parent.rename(source.parent.with_name(source.parent.name + "_moved"))  # Saving now fails
+
+    try:
+        test_op.op_props.init_before_exec()
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("The export went on")
+
+    assert not list(bpy.data.materials["Wood"].asset_data.tags)

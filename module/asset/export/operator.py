@@ -32,7 +32,7 @@ from asset_browser_utilities.module.catalog.tool import CatalogsHelper
 from asset_browser_utilities.module.asset.export.tool import get_exported_asset_filepath
 from asset_browser_utilities.module.library.link.prop import AssetDummy
 from asset_browser_utilities.module.library.link.tool import replace_asset_with_linked_one
-from asset_browser_utilities.module.tag.tool import has_asset_tag_uuid
+from asset_browser_utilities.module.tag.tool import get_uuid_from_tag, has_asset_tag_uuid
 
 
 class AssetExportPropertyGroup(PropertyGroup):
@@ -78,26 +78,35 @@ class AssetExportOperatorProperties(PropertyGroup, BaseOperatorProps):
         layout.prop(self, "overwrite", icon="ASSET_MANAGER")
         layout.prop(self, "link_back", icon="LINKED")
 
-    def ensure_asset_uuids_are_unique(self):
-        uuids = []
-        for asset in get_from_cache(AssetFilterSettings).get_objects_that_satisfy_filters():
-            asset_uuid = ensure_asset_uuid(asset)
-            if asset_uuid in uuids:
-                assert (
-                    False
-                ), "At least two assets share the same UUID. Please regenerate uuids using Add Smart Tag > UUID."
-            uuids.append(asset_uuid)
+    def ensure_asset_uuids_are_unique(self, assets):
+        """Checked before any tag is created: a refused export leaves the assets as they were."""
+        uuids = [get_uuid_from_tag(tag) for asset in assets if (tag := has_asset_tag_uuid(asset))]
+        assert len(uuids) == len(
+            set(uuids)
+        ), "At least two assets share the same UUID. Please regenerate uuids using Add Smart Tag > UUID."
+
+    def ensure_source_file_has_asset_uuids(self, assets):
+        """The uuid is the identity Link and Update rely on, and the processes read it from the file on disk."""
+        untagged = [asset for asset in assets if not has_asset_tag_uuid(asset)]
+        if not untagged:
+            return
+        for asset in untagged:
+            ensure_asset_uuid(asset)
+        try:
+            save_file(remove_backup=get_from_cache(LibraryExportSettings).remove_backup)
+        except RuntimeError:
+            # Or the next export would take these tags for saved ones
+            for asset in untagged:
+                asset.asset_data.tags.remove(has_asset_tag_uuid(asset))
+            raise
 
     def init_before_exec(self):
         self.source_filepath = bpy.data.filepath
         assets = get_from_cache(AssetFilterSettings).get_objects_that_satisfy_filters()
         self.file_exports.clear()
         catalogs_map = {c[0]: c[1] for c in CatalogsHelper.get_catalogs()}
-        uuids_are_missing = any(not has_asset_tag_uuid(asset) for asset in assets)
-        self.ensure_asset_uuids_are_unique()
-        if uuids_are_missing:
-            # The uuid is the identity Link and Update rely on. The processes also read it from the file on disk
-            save_file(remove_backup=get_from_cache(LibraryExportSettings).remove_backup)
+        self.ensure_asset_uuids_are_unique(assets)
+        self.ensure_source_file_has_asset_uuids(assets)
         if self.individual_files:
             file_export_filepaths = {}
             for asset in assets:
