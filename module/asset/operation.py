@@ -1,14 +1,14 @@
-import re
 from pathlib import Path
 from asset_browser_utilities.core.operator.prop import ObjectFilteredOperation
+from asset_browser_utilities.core.tool import name_without_duplicate_suffix
 import bpy
 
 
 def remove_trailing_numbers(obj, prop_name):
     name = getattr(obj, prop_name)
-    search = re.search("\.[0-9]+$", name)
-    if search:
-        setattr(obj, prop_name, name[0 : search.start()])
+    base_name = name_without_duplicate_suffix(name)
+    if base_name != name:
+        setattr(obj, prop_name, base_name)
 
 
 def rename(obj, mode, value, value_from, remove_trailing):
