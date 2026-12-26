@@ -90,17 +90,28 @@ class AssetFilterSettings(PropertyGroup):
             asset_container.filter_by_selection(self.filter_selection)
         return list(asset_container.all_assets)
 
-    def draw(self, layout, context):
+    def prepare_for_preferences(self, with_catalog):
+        """The preferences store the choices of the filters, for the defaults and for each preset."""
+        self.filter_selection.allow = True
+        self.filter_catalog.allow = with_catalog
+        self.filter_tag.init()
+        # The list shows a catalog before any was picked: without this, the preset would not remember it
+        if with_catalog and self.filter_catalog.active:
+            self.filter_catalog.keep_choice()
+
+    def draw(self, layout, context, for_preferences=False):
+        offers_asset_filters = for_preferences or self.filter_assets.only_assets
         if not (self.filter_selection.allow or self.filter_types.allow or self.filter_name.allow):
-            if not self.filter_assets.only_assets:
+            if not offers_asset_filters:
                 return  # Nothing to offer: no empty box
         box = layout.box()
         self.filter_selection.draw(box)
         self.filter_types.draw(box)
         self.filter_name.draw(box, name_override="Assets")
 
-        if self.filter_assets.only_assets:
-            self.filter_catalog.draw(box, context)
+        if offers_asset_filters:
+            if self.filter_catalog.allow:
+                self.filter_catalog.draw(box, context, draw_filepath=not for_preferences)  # The path is never copied
             self.filter_tag.draw(box, context)
             self.filter_author.draw(box, context)
             self.filter_license.draw(box, context)
