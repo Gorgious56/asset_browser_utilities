@@ -2,11 +2,11 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.library.prop import LibraryType
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from .....core.library.prop import LibraryType
+from .....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.library.link.prop import AssetLibraryDummy, identity, identity_of_data_block
-from asset_browser_utilities.module.library.link.tool import link_from_asset_dummy
+from ..prop import AssetLibraryDummy, identity, identity_of_data_block
+from ..tool import link_from_asset_dummy
 
 
 class AssetLinkOperatorProperties(PropertyGroup, BaseOperatorProps):

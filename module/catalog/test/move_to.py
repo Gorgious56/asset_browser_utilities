@@ -1,11 +1,11 @@
 from pathlib import Path
 import bpy
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.move_to import CatalogMoveOperatorProperties
+from ..tool import CatalogsHelper
+from ....core.test.prop import TestOperator
+from ..operator.move_to import CatalogMoveOperatorProperties
 
-from asset_browser_utilities.module.asset.tool import all_assets
-from asset_browser_utilities.module.catalog.test.tool import CATALOG_TO_UUID, assert_that_asset_is_in_catalog
+from ...asset.tool import all_assets
+from .tool import CATALOG_TO_UUID, assert_that_asset_is_in_catalog
 
 
 def test_moving_all_assets_to_an_already_existing_catalog(filepath):

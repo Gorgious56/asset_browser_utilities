@@ -9,9 +9,9 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_cache, get_current_operator_attribute
-from asset_browser_utilities.core.preferences.tool import get_preferences
-from asset_browser_utilities.core.tool import fill_property_group, property_group_to_dict
+from .tool import get_cache, get_current_operator_attribute
+from ..preferences.tool import get_preferences
+from ..tool import fill_property_group, property_group_to_dict
 
 PREFERENCES = ("save_compress", "verbose")
 # In this order: the list of catalogs depends on the library, and the list of operations on the asset filters

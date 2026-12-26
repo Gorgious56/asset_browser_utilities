@@ -2,12 +2,12 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
 
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.log.logger import Logger
+from ....core.library.prop import EXTERNAL_LIBRARY_TYPES
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.preview.tool import can_preview_be_generated, ensure_diffuse_texture_is_selected
-from asset_browser_utilities.module.library.tool import ensure_asset_uuid
+from ...preview.tool import can_preview_be_generated, ensure_diffuse_texture_is_selected
+from ...library.tool import ensure_asset_uuid
 
 
 class AssetMarkOperatorProperties(PropertyGroup, BaseOperatorProps):

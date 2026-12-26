@@ -2,9 +2,9 @@
 # Structural cause: fixed at module/node_tree/operator/replace.py::NodeTreeReplaceOperatorProperties
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.node_tree.operator.merge import NodeTreeMergeOperatorProperties
-from asset_browser_utilities.module.node_tree.operator.replace import NodeTreeReplaceOperatorProperties
+from ....core.test.prop import TestOperator
+from ..operator.merge import NodeTreeMergeOperatorProperties
+from ..operator.replace import NodeTreeReplaceOperatorProperties
 
 
 def _add_group(name):

@@ -3,13 +3,13 @@ from pathlib import Path
 from bpy.types import Operator, PropertyGroup
 from bpy.props import BoolProperty, PointerProperty, StringProperty, IntProperty
 
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import LibraryExportSettings
+from ....core.log.logger import Logger
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import LibraryExportSettings
 
-from asset_browser_utilities.core.library.tool import load_preview
-from asset_browser_utilities.core.file.path import get_supported_images
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.library.tool import load_preview
+from ....core.file.path import get_supported_images
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 
 class PreviewImportOperatorProperties(PropertyGroup, BaseOperatorProps):

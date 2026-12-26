@@ -4,35 +4,35 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, PointerProperty, BoolProperty, CollectionProperty, StringProperty
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.file.save import (
+from ....core.cache.tool import get_from_cache
+from ....core.file.save import (
     open_empty_file,
     sanitize_filepath,
     save_file,
     save_file_as,
     save_if_file_exists_and_is_dirty,
 )
-from asset_browser_utilities.core.file.path import (
+from ....core.file.path import (
     get_folder_from_path,
     open_file_if_different_from_current,
 )
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.library.tool import (
+from ....core.filter.main import AssetFilterSettings
+from ....core.log.logger import Logger
+from ....core.library.tool import (
     get_directory_name,
     get_blend_data_name_from_directory,
     append_asset,
     NameConflict,
 )
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.library.prop import LibraryExportSettings, LibraryType
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.library.tool import ensure_asset_uuid
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
-from asset_browser_utilities.module.asset.export.tool import get_exported_asset_filepath
-from asset_browser_utilities.module.library.link.prop import AssetDummy
-from asset_browser_utilities.module.library.link.tool import replace_asset_with_linked_one
-from asset_browser_utilities.module.tag.tool import get_uuid_from_tag, has_asset_tag_uuid
+from ...library.tool import ensure_asset_uuid
+from ...catalog.tool import CatalogsHelper
+from .tool import get_exported_asset_filepath
+from ...library.link.prop import AssetDummy
+from ...library.link.tool import replace_asset_with_linked_one
+from ...tag.tool import get_uuid_from_tag, has_asset_tag_uuid
 
 
 class AssetExportPropertyGroup(PropertyGroup):

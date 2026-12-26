@@ -1,10 +1,10 @@
-from asset_browser_utilities.core.console.parser import ArgumentsParser
+from .parser import ArgumentsParser
 import bpy
 
-from asset_browser_utilities.core.library.prop import LibraryExportSettings
-from asset_browser_utilities.core.cache.run_settings import load_run_settings
-from asset_browser_utilities.core.cache.tool import get_current_operator_properties, get_from_cache
-from asset_browser_utilities.core.file.save import save_file
+from ..library.prop import LibraryExportSettings
+from ..cache.run_settings import load_run_settings
+from ..cache.tool import get_current_operator_properties, get_from_cache
+from ..file.save import save_file
 
 
 class CommandLineExecuteBase:

@@ -4,15 +4,15 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.file.save import save_file
-from asset_browser_utilities.core.filter.container import get_all_assets_in_file
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
-from asset_browser_utilities.core.log.logger import Logger
+from .....core.cache.tool import get_from_cache
+from .....core.file.save import save_file
+from .....core.filter.container import get_all_assets_in_file
+from .....core.library.prop import LibraryExportSettings, LibraryType
+from .....core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from .....core.log.logger import Logger
 
-from asset_browser_utilities.module.library.link.prop import AssetLibraryDummy, identity, identity_of_data_block
-from asset_browser_utilities.module.library.link.tool import replace_with_asset_dummy, link_from_asset_dummy
+from ..prop import AssetLibraryDummy, identity, identity_of_data_block
+from ..tool import replace_with_asset_dummy, link_from_asset_dummy
 
 
 class AssetUpdateOperatorProperties(PropertyGroup, BaseOperatorProps):

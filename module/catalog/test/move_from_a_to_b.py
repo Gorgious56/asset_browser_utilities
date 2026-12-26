@@ -1,9 +1,9 @@
 import bpy
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
+from ....core.test.prop import TestOperator
+from ..operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
 
 
-from asset_browser_utilities.module.catalog.test.tool import (
+from .tool import (
     all_assets_in_specific_catalog_container_and_name,
     CATALOG_FROM_UUID,
     CATALOG_TO_UUID,

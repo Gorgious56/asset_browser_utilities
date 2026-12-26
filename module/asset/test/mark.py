@@ -1,9 +1,9 @@
 import bpy
 
-from asset_browser_utilities.core.filter.type import get_object_types, get_types
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.operator.mark import AssetMarkOperatorProperties
-from asset_browser_utilities.module.asset.test.tool import all_ids
+from ....core.filter.type import get_object_types, get_types
+from ....core.test.prop import TestOperator
+from ..operator.mark import AssetMarkOperatorProperties
+from .tool import all_ids
 
 
 def mark_and_get_new_assets(filepath, **filters):

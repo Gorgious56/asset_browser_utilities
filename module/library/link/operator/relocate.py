@@ -2,16 +2,16 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.file.path import is_this_current_file
-from asset_browser_utilities.core.library.prop import LibraryType
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.operator.tool import (
+from .....core.file.path import is_this_current_file
+from .....core.library.prop import LibraryType
+from .....core.log.logger import Logger
+from .....core.operator.tool import (
     BatchFolderOperator,
     BaseOperatorProps,
 )
 
-from asset_browser_utilities.module.library.link.prop import AssetLibraryDummy
-from asset_browser_utilities.module.library.link.tool import link_from_asset_dummy
+from ..prop import AssetLibraryDummy
+from ..tool import link_from_asset_dummy
 
 
 class AssetLinkRelocateOperatorProperties(PropertyGroup, BaseOperatorProps):

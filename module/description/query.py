@@ -3,8 +3,8 @@ import re
 
 import bpy
 
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ...core.log.logger import Logger
+from ...core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
 
 class DescriptionQueryFromFileOperatorProperties(bpy.types.PropertyGroup, BaseOperatorProps):

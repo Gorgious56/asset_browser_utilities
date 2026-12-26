@@ -4,11 +4,12 @@ import bpy
 from bpy.types import PropertyGroup
 from bpy.props import PointerProperty, BoolProperty, EnumProperty
 
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.library.prop import CatalogExportSettings, LibraryExportSettings
-from asset_browser_utilities.core.operator.prop import CurrentOperatorProperty
-from asset_browser_utilities.core.tool import keep_strings
-from asset_browser_utilities.module.asset.prop import SelectedAssetRepresentations
+from ..filter.main import AssetFilterSettings
+from ..library.prop import CatalogExportSettings, LibraryExportSettings
+from ..operator.prop import CurrentOperatorProperty
+from ..tool import keep_strings
+from ..package import ADDON_PACKAGE
+from ...module.asset.prop import SelectedAssetRepresentations
 
 
 def get_group_sections(self, context):
@@ -101,10 +102,11 @@ class Cache(PropertyGroup):
         # Turning the add-on off and on calls this again: nothing may be left from the previous time
         Cache._GROUPS.clear()
         get_group_sections.items = []
+        features = f"{ADDON_PACKAGE}.module."
         for module in modules:
-            if not module.__name__.startswith("asset_browser_utilities.module."):
+            if not module.__name__.startswith(features):
                 continue
-            tag = module.__name__.split(".")[2].title().replace("_", " ")
+            tag = module.__name__[len(features) :].split(".")[0].title().replace("_", " ")
             for class_name, cls in getmembers(module, isclass):
                 # Not the classes it imports, which belong to the module that defines them
                 if class_name.endswith("OperatorProperties") and cls.__module__ == module.__name__:

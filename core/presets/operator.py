@@ -1,7 +1,7 @@
 from bpy.types import Operator
 from bpy.props import IntProperty
 
-from asset_browser_utilities.core.preferences.tool import get_preferences
+from ..preferences.tool import get_preferences
 
 
 class ABU_OT_presets_add_or_remove(Operator):

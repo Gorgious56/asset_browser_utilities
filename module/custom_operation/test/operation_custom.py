@@ -1,5 +1,5 @@
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.custom_operation.operator.operation_custom import (
+from ....core.test.prop import TestOperator
+from ..operator.operation_custom import (
     OperationCustomOperatorProperties,
 )
 

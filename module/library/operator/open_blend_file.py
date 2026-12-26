@@ -3,8 +3,8 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.module.asset.tool import get_selected_linked_libraries_in_outliner
+from ....core.log.logger import Logger
+from ...asset.tool import get_selected_linked_libraries_in_outliner
 
 
 def get_openable_blend_file(library_path, parent_library=None):

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ..tool import CatalogsHelper
 
 
 def test_each_added_catalog_gets_its_own_line(filepath):

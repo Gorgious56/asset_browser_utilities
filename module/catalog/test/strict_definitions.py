@@ -6,9 +6,9 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.move_to import CatalogMoveOperatorProperties
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
+from ....core.test.prop import TestOperator
+from ..operator.move_to import CatalogMoveOperatorProperties
+from ..tool import CatalogsHelper
 
 
 def _new_helper():

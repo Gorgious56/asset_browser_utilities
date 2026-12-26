@@ -1,12 +1,12 @@
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, BoolProperty
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES
-from asset_browser_utilities.core.log.logger import Logger
+from ....core.cache.tool import get_from_cache
+from ....core.library.prop import EXTERNAL_LIBRARY_TYPES
+from ....core.log.logger import Logger
 
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
-from asset_browser_utilities.core.filter.catalog import FilterCatalog
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper, UNASSIGNED_CATALOG_ID
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.filter.catalog import FilterCatalog
+from ..tool import CatalogsHelper, UNASSIGNED_CATALOG_ID
 
 
 class CatalogRemoveFromOperatorProperties(PropertyGroup, BaseOperatorProps):

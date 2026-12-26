@@ -1,8 +1,8 @@
 import bpy
 from bpy.types import Menu
 
-from asset_browser_utilities.core.library.prop import EXTERNAL_LIBRARY_TYPES, LibraryType
-from asset_browser_utilities.core.process.batch import get_running_batch
+from ...library.prop import EXTERNAL_LIBRARY_TYPES, LibraryType
+from ...process.batch import get_running_batch
 
 from .tool import set_layout_library_file_external, set_layout_library_folder, set_layout_library_user
 

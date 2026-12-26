@@ -1,5 +1,5 @@
 from bpy.types import Menu
-from asset_browser_utilities.core.ui.menu.operators import ABUOperatorsMenu
+from ...core.ui.menu.operators import ABUOperatorsMenu
 
 
 class ABU_MT_license(Menu, ABUOperatorsMenu):

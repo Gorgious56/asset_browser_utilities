@@ -4,12 +4,12 @@ import bpy
 from bpy.types import Operator, PropertyGroup
 from bpy.props import PointerProperty, EnumProperty
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.log.logger import Logger
-from asset_browser_utilities.core.filter.main import AssetFilterSettings
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator, BaseOperatorProps
+from ....core.cache.tool import get_from_cache
+from ....core.log.logger import Logger
+from ....core.filter.main import AssetFilterSettings
+from ....core.operator.tool import BatchFolderOperator, BaseOperatorProps
 
-from asset_browser_utilities.module.blend.tool import plan_renames_to_folder_name
+from ..tool import plan_renames_to_folder_name
 
 
 class BlendRenameOperatorProperties(PropertyGroup, BaseOperatorProps):

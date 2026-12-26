@@ -1,11 +1,11 @@
 import bpy
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.catalog.operator.remove_from import CatalogRemoveFromOperatorProperties
+from ....core.test.prop import TestOperator
+from ..operator.remove_from import CatalogRemoveFromOperatorProperties
 
 
 
-from asset_browser_utilities.module.asset.tool import all_assets
-from asset_browser_utilities.module.catalog.test.tool import (
+from ...asset.tool import all_assets
+from .tool import (
     CATALOG_FROM_UUID,
     CATALOG_TO_UUID,
     all_assets_in_specific_catalog_container_and_name,

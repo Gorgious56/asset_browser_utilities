@@ -2,8 +2,8 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.preview.operator.extract import PreviewExtractOperatorProperties
+from ....core.test.prop import TestOperator
+from ..operator.extract import PreviewExtractOperatorProperties
 
 
 def test_extracting_previews(filepath):

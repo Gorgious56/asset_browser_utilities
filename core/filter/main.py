@@ -1,25 +1,25 @@
 from bpy.types import PropertyGroup
 from bpy.props import PointerProperty
 
-from asset_browser_utilities.core.filter.asset import FilterAssets
-from asset_browser_utilities.core.filter.author import FilterAuthor
-from asset_browser_utilities.core.filter.catalog import FilterCatalog
-from asset_browser_utilities.module.catalog.tool import UNASSIGNED_CATALOG_ID
-from asset_browser_utilities.core.filter.copyright import FilterCopyright
-from asset_browser_utilities.core.filter.container import AssetContainer
-from asset_browser_utilities.core.filter.license import FilterLicense
-from asset_browser_utilities.core.filter.name import FilterName
-from asset_browser_utilities.core.filter.selection import FilterSelection
-from asset_browser_utilities.core.filter.tag import FilterTag
-from asset_browser_utilities.core.filter.type import (
+from .asset import FilterAssets
+from .author import FilterAuthor
+from .catalog import FilterCatalog
+from ...module.catalog.tool import UNASSIGNED_CATALOG_ID
+from .copyright import FilterCopyright
+from .container import AssetContainer
+from .license import FilterLicense
+from .name import FilterName
+from .selection import FilterSelection
+from .tag import FilterTag
+from .type import (
     FilterTypes,
     get_object_types,
     get_types,
 )
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
+from ..cache.tool import get_from_cache
 
-from asset_browser_utilities.core.library.prop import LibraryExportSettings, LibraryType
+from ..library.prop import LibraryExportSettings, LibraryType
 
 
 class AssetFilterSettings(PropertyGroup):

@@ -1,6 +1,6 @@
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.asset.operator.unmark import AssetUnmarkOperatorProperties
-from asset_browser_utilities.module.asset.test.tool import all_ids, assert_that_id_is_not_an_asset
+from ....core.test.prop import TestOperator
+from ..operator.unmark import AssetUnmarkOperatorProperties
+from .tool import all_ids, assert_that_id_is_not_an_asset
 
 
 def test_unmarking_all_assets_in_current_file(filepath):

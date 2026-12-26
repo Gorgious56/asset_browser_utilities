@@ -4,30 +4,30 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.cache.tool import get_from_cache
-from asset_browser_utilities.core.library.prop import CatalogExportSettings
-from asset_browser_utilities.core.operator.tool import BatchFolderOperator
-from asset_browser_utilities.core.test.process import can_start_blender, process_two_files
-from asset_browser_utilities.module.asset.operator.mark import AssetMarkOperatorProperties
-from asset_browser_utilities.module.asset.operator.unmark import AssetUnmarkOperatorProperties
-from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
-from asset_browser_utilities.module.catalog.operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
-from asset_browser_utilities.module.catalog.operator.move_to import CatalogMoveOperatorProperties
-from asset_browser_utilities.module.catalog.operator.remove_from import CatalogRemoveFromOperatorProperties
-from asset_browser_utilities.module.catalog.tool import CatalogsHelper
-from asset_browser_utilities.module.copyright.set import CopyrightSetOperatorProperties
-from asset_browser_utilities.module.custom_operation.operator.operation_custom import OperationCustomOperatorProperties
-from asset_browser_utilities.module.description.query import DescriptionQueryFromFileOperatorProperties
-from asset_browser_utilities.module.description.set import DescriptionSetOperatorProperties
-from asset_browser_utilities.module.license.set import LicenseSetOperatorProperties
-from asset_browser_utilities.module.material.operator.merge import MaterialMergeOperatorProperties
-from asset_browser_utilities.module.node_tree.operator.merge import NodeTreeMergeOperatorProperties
-from asset_browser_utilities.module.node_tree.operator.replace import NodeTreeReplaceOperatorProperties
-from asset_browser_utilities.module.preview.operator.extract import PreviewExtractOperatorProperties
-from asset_browser_utilities.module.preview.operator.import_ import PreviewImportOperatorProperties
-from asset_browser_utilities.module.tag.operator.add_smart import TagAddSmartOperatorProperties
-from asset_browser_utilities.module.tag.smart_tag import SmartTag
-from asset_browser_utilities.module.tag.tool import TagAddOrRemoveOperatorProperties
+from ...cache.tool import get_from_cache
+from ...library.prop import CatalogExportSettings
+from ..tool import BatchFolderOperator
+from ...test.process import can_start_blender, process_two_files
+from ....module.asset.operator.mark import AssetMarkOperatorProperties
+from ....module.asset.operator.unmark import AssetUnmarkOperatorProperties
+from ....module.author.set import AuthorSetOperatorProperties
+from ....module.catalog.operator.move_from_a_to_b import CatalogMoveFromAToBOperatorProperties
+from ....module.catalog.operator.move_to import CatalogMoveOperatorProperties
+from ....module.catalog.operator.remove_from import CatalogRemoveFromOperatorProperties
+from ....module.catalog.tool import CatalogsHelper
+from ....module.copyright.set import CopyrightSetOperatorProperties
+from ....module.custom_operation.operator.operation_custom import OperationCustomOperatorProperties
+from ....module.description.query import DescriptionQueryFromFileOperatorProperties
+from ....module.description.set import DescriptionSetOperatorProperties
+from ....module.license.set import LicenseSetOperatorProperties
+from ....module.material.operator.merge import MaterialMergeOperatorProperties
+from ....module.node_tree.operator.merge import NodeTreeMergeOperatorProperties
+from ....module.node_tree.operator.replace import NodeTreeReplaceOperatorProperties
+from ....module.preview.operator.extract import PreviewExtractOperatorProperties
+from ....module.preview.operator.import_ import PreviewImportOperatorProperties
+from ....module.tag.operator.add_smart import TagAddSmartOperatorProperties
+from ....module.tag.smart_tag import SmartTag
+from ....module.tag.tool import TagAddOrRemoveOperatorProperties
 
 # Run through real processes by their own tests, or renaming files without any process
 TESTED_ELSEWHERE = {

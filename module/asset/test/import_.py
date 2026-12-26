@@ -5,8 +5,8 @@ from pathlib import Path
 
 import bpy
 
-from asset_browser_utilities.core.library.tool import NameConflict, append_asset
-from asset_browser_utilities.module.asset.test.tool import roughness_of, save_with_materials
+from ....core.library.tool import NameConflict, append_asset
+from .tool import roughness_of, save_with_materials
 
 
 def test_importing_a_material_keeps_the_local_one_of_the_same_name(filepath):

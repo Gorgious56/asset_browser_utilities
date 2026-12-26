@@ -2,7 +2,7 @@
 # Structural cause: fixed at core/library/tool.py::_container_properties
 import bpy
 
-from asset_browser_utilities.core.library.tool import iterate_over_containers
+from ..tool import iterate_over_containers
 
 
 def test_every_data_block_is_listed_once_with_its_container(filepath):

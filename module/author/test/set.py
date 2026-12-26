@@ -1,7 +1,7 @@
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.author.set import AuthorSetOperatorProperties
+from ....core.test.prop import TestOperator
+from ..set import AuthorSetOperatorProperties
 
-from asset_browser_utilities.module.asset.tool import all_assets
+from ...asset.tool import all_assets
 
 
 def test_setting_author_on_all_assets(filepath):

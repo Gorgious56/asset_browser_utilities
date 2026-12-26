@@ -2,8 +2,8 @@
 # Structural cause: fixed at module/custom_operation/operator/operation_custom.py::OperationCustomOperatorProperties
 import bpy
 
-from asset_browser_utilities.core.test.prop import TestOperator
-from asset_browser_utilities.module.custom_operation.operator.operation_custom import OperationCustomOperatorProperties
+from ....core.test.prop import TestOperator
+from ..operator.operation_custom import OperationCustomOperatorProperties
 
 
 def test_every_asset_gets_every_operation_in_both_modes(filepath):
