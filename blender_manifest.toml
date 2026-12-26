@@ -14,4 +14,4 @@ license = ["SPDX:CC0-1.0"]
 files = "Read and write .blend files, catalogs and previews"
 
 [build]
-paths_exclude_pattern = ["__pycache__/", ".git", ".gitignore", "*.zip", "*.blend1", "test/"]
+paths_exclude_pattern = ["__pycache__/", ".git", ".github/", ".gitignore", ".vscode/", "*.zip", "*.blend1", "test/"]
