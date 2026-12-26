@@ -82,9 +82,20 @@ def _override_in_place_of(linked_object, replaced):
     for attribute in PLACEMENT_ATTRIBUTES:
         setattr(override, attribute, getattr(replaced, attribute))
     for constraint in replaced.constraints:
-        if constraint.name not in override.constraints:  # The override has those of the source already
-            override.constraints.copy(constraint)
+        _carry_constraint(constraint, override)
     return override
+
+
+def _carry_constraint(constraint, override):
+    own = override.constraints.get(constraint.name)
+    if own is None or own.type != constraint.type:
+        override.constraints.copy(constraint)
+        return
+    # The override has those of the source already: only the settings changed on the copy are left to carry
+    for prop in constraint.bl_rna.properties:
+        value = getattr(constraint, prop.identifier)
+        if not prop.is_readonly and getattr(own, prop.identifier) != value:
+            setattr(own, prop.identifier, value)
 
 
 def replace_with_asset_dummy(asset_dummy, asset_to_discard, purge=False):

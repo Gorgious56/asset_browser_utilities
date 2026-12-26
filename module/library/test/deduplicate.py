@@ -214,6 +214,8 @@ def test_a_linked_object_keeps_the_constraints_and_visibility_of_its_copy(filepa
         bpy.data.objects["Chair"].constraints.new("LIMIT_ROTATION").name = "Upright"
         bpy.ops.wm.save_mainfile()
     chair = bpy.data.objects["Chair"]
+    chair.constraints["Upright"].influence = 0.25
+    chair.constraints["Upright"].use_limit_x = True
     chair.constraints.new("LIMIT_LOCATION").name = "Keep on floor"
     chair.delta_location = (1, 0, 0)
     chair.hide_render = True
@@ -224,6 +226,7 @@ def test_a_linked_object_keeps_the_constraints_and_visibility_of_its_copy(filepa
     bpy.ops.wm.open_mainfile(filepath=str(folder / "scene.blend"))
     (linked,) = bpy.data.collections["Room"].objects
     assert [c.name for c in linked.constraints] == ["Upright", "Keep on floor"]
+    assert (linked.constraints["Upright"].influence, linked.constraints["Upright"].use_limit_x) == (0.25, True)
     assert tuple(linked.delta_location) == (1, 0, 0)
     assert linked.hide_render
 
