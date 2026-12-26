@@ -28,8 +28,10 @@ class AssetBrowserUtilitiesAddonPreferences(AddonPreferences):
         layout.prop(self, "save_compress", icon="FILE_BLEND")
         layout.prop(self, "max_threads", icon="COLLAPSEMENU")
 
-        self.defaults.asset_filter_settings.filter_selection.allow = True
-        self.defaults.asset_filter_settings.filter_catalog.allow = False
+        # No default catalog: it belongs to one library
+        self.defaults.asset_filter_settings.prepare_for_preferences(with_catalog=False)
+        for preset in self.presets:
+            preset.asset_filter_settings.prepare_for_preferences(with_catalog=True)
 
         box = layout.box()
         self.defaults.draw(box, context, header="Expand Defaults Settings")

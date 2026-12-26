@@ -74,6 +74,7 @@ class Cache(PropertyGroup):
         row.prop(self, "show", toggle=True, text=header)
         if not self.show:
             return
+        self.asset_filter_settings.draw(layout.box(), context, for_preferences=True)
         grid = layout.grid_flow(row_major=True, align=True)
         for group in Cache._GROUPS.keys():
             grid.prop_enum(self, "group_section", group)
