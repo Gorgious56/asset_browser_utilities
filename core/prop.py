@@ -1,10 +1,7 @@
-import string
 
 import bpy
 from bpy.types import PropertyGroup
 from bpy.props import PointerProperty
-
-ALPHABET = string.ascii_lowercase + string.digits
 
 
 class StringPropertyCollection(PropertyGroup):

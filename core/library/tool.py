@@ -8,11 +8,6 @@ from asset_browser_utilities.core.log.logger import Logger
 from asset_browser_utilities.core.file.path import is_this_current_file
 
 
-def item_exists(name, _type):
-    library = getattr(bpy.data, _type.lower() + "s")
-    return library.get(name) is not None
-
-
 def load_preview(filepath, asset=None):
     if asset is None:
         bpy.ops.ed.lib_id_load_custom_preview(filepath=str(filepath))
@@ -83,18 +78,6 @@ def iterate_blend_files_following_links(folder):
             continue
         visited.add(real_root)
         yield from (Path(root) / name for name in files if name.lower().endswith(".blend"))
-
-
-def sanitize_library_name(name):
-    if "nodetree" in name:
-        name = "node_groups"
-    elif name == "brushs":
-        name = "brushes"
-    elif "texture" in name:
-        name = "textures"
-    if name.endswith("ss"):
-        name = name[0:-1]
-    return name
 
 
 class NameConflict(Enum):
