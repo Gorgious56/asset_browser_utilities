@@ -50,7 +50,6 @@ class ABU_OT_asset_mark(Operator, BatchFolderOperator):
     bl_idname: str = "abu.asset_mark"
     bl_label: str = "Batch Mark Assets"
     bl_description: str = "Batch Mark Assets"
-    INTERVAL_PREVIEW = 0.05
 
     operator_settings: PointerProperty(type=AssetMarkOperatorProperties)
 

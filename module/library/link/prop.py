@@ -188,28 +188,6 @@ class AssetLibraryDummy(PropertyGroup):
             return None
         yield from self.by_attribute("uuid", uuid)
 
-    def by_directory(self, directory: str):
-        yield from self.by_attribute("directory", directory.lower())
-
-    def by_name(self, name):
-        yield from self.by_attribute("name", name)
-
-    def by_directory_and_name(self, directory, name):
-        assets = set(self.by_name(name))
-        assets.intersection_update(self.by_directory(directory))
-        yield from assets
-
-    def intersect(self, **args):
-        assets = set(self.assets[:])
-        for attr_name, attr_value in args.items():
-            assets.intersection_update(self.by_attribute(attr_name, attr_value))
-        yield from assets
-
-    def by_blend_data_name_and_name(self, blenddata_name, name):
-        assets = set(self.by_name(name))
-        assets.intersection_update(self.by_attribute("blenddata_name", blenddata_name))
-        yield from assets
-
     def by_filepath(self, filepath=None):
         yield from self.by_attribute("filepath", filepath)
 

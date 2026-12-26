@@ -1,6 +1,6 @@
 import bpy
-import re
 
+from asset_browser_utilities.core.tool import name_without_duplicate_suffix
 from asset_browser_utilities.module.material.tool import (
     get_all_materials_without_trailing_numbers,
     search_material_names,
@@ -46,8 +46,7 @@ class MaterialMergeOperatorProperties(PropertyGroup, BaseOperatorProps):
                     material_name = material.name
                     if material_name in materials_to_names:
                         continue
-                    search = re.search("\.[0-9]+$", material_name)
-                    if search and material_name[0 : search.start()] == material_to.name:
+                    if name_without_duplicate_suffix(material_name) == material_to.name:
                         materials_from.add(material)
                 for material in materials_from:
                     material.user_remap(material_to)

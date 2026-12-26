@@ -1,5 +1,5 @@
 import bpy
-import re
+from asset_browser_utilities.core.tool import name_without_duplicate_suffix
 
 
 def search_material_names(self, context, edit_text):
@@ -10,12 +10,9 @@ def get_all_materials_without_trailing_numbers():
     all_materials = set(m.name for m in bpy.data.materials)
     duplicate_materials = set()
     for material in bpy.data.materials:
-        material_name = material.name
-        search = re.search("\.[0-9]+$", material_name)
-        if search:
-            base_name = material_name[0 : search.start()]
-            if base_name in all_materials:
-                duplicate_materials.add(material_name[0 : search.start()])
+        base_name = name_without_duplicate_suffix(material.name)
+        if base_name != material.name and base_name in all_materials:
+            duplicate_materials.add(base_name)
     return sorted(duplicate_materials)
 
 

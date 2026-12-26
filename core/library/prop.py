@@ -69,7 +69,6 @@ class LibraryExportSettings(PropertyGroup):
     remove_backup_allow: BoolProperty()
     files_prop: CollectionProperty(type=StringPropertyCollection)
     folder: StringProperty()
-    filepath_start: StringProperty()
     filter_files_names: PointerProperty(type=FilterName)
     filter_date: PointerProperty(type=FilterDate)
 
