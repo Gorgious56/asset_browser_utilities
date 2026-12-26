@@ -1,5 +1,5 @@
 from pathlib import Path
-from collections import Counter
+from collections import defaultdict
 
 import bpy
 from bpy.types import PropertyGroup
@@ -16,7 +16,7 @@ from asset_browser_utilities.core.library.tool import (
     get_files_in_folder,
 )
 from asset_browser_utilities.core.filter.type import get_types
-from asset_browser_utilities.core.library.reader import assets_of_blend_file
+from asset_browser_utilities.core.library.reader import assets_and_users_of_blend_file, is_used_by
 
 from asset_browser_utilities.module.library.tool import ensure_asset_uuid
 
@@ -34,6 +34,12 @@ def identity_of_data_block(data_block):
     if data_block.library is not None:
         return None
     return ensure_asset_uuid(data_block), get_directory_name(data_block), data_block.name
+
+
+def _main_assets(filepath, assets, users):
+    """The assets a file is named after, leaving out those another one of them depends on."""
+    named = [asset for asset in assets if is_named_after(filepath, asset.name)]
+    return [asset for asset in named if not any(is_used_by(asset, other, users) for other in named if other != asset)]
 
 
 def is_named_after(filepath, asset_name):
@@ -62,6 +68,7 @@ class AssetDummy(PropertyGroup):
     blenddata_name: StringProperty()
     uuid: StringProperty()
     is_source: BoolProperty()
+    is_dependency: BoolProperty()  # Of the asset its file is named after
 
     def init(self, blend_filepath, directory, name, blenddata_name, uuid) -> None:
         self.name = name
@@ -86,10 +93,10 @@ class AssetLibraryDummy(PropertyGroup):
         for i, blend_file in enumerate(blend_files):
             Logger.display(f"Fetching data... {len(blend_files) - i} files left")
             # Not opened: that would discard the unsaved work of the current file
-            with assets_of_blend_file(blend_file) as assets:
-                for container_name, asset in assets:
-                    if container_name not in asset_types:
-                        continue
+            with assets_and_users_of_blend_file(blend_file) as (assets, users):
+                assets = [asset for container_name, asset in assets if container_name in asset_types]
+                main_assets = _main_assets(blend_file, assets, users)
+                for asset in assets:
                     new_asset_dummy = self.assets.add()
                     new_asset_dummy.init(
                         blend_file,
@@ -98,6 +105,7 @@ class AssetLibraryDummy(PropertyGroup):
                         get_blend_data_name(asset),
                         ensure_asset_uuid(asset),
                     )
+                    new_asset_dummy.is_dependency = any(main != asset and is_used_by(asset, main, users) for main in main_assets)
 
     def populate(self):
         self.assets.clear()
@@ -105,10 +113,22 @@ class AssetLibraryDummy(PropertyGroup):
         self.mark_sources()
 
     def mark_sources(self):
-        """A source is held by its own file: it only holds this one and is named after it, as Export creates them."""
-        assets_per_file = Counter(asset.filepath for asset in self.assets)
+        """A source is held by its own file: it is named after it, as Export creates them.
+
+        Besides it, the file only holds assets it depends on, which Export brings along, each held by its own file too.
+        """
+        assets_of_file = defaultdict(list)
         for asset in self.assets:
-            asset.is_source = assets_per_file[asset.filepath] == 1 and is_named_after(asset.filepath, asset.name)
+            assets_of_file[asset.filepath].append(asset)
+        candidates = []
+        for filepath, assets in assets_of_file.items():
+            mains = [a for a in assets if not a.is_dependency and is_named_after(filepath, a.name)]
+            if len(mains) == 1 and all(a == mains[0] or a.is_dependency for a in assets):
+                candidates.append(mains[0])
+        with_own_file = {identity(asset) for asset in candidates}
+        for asset in candidates:
+            others = (a for a in assets_of_file[asset.filepath] if a != asset)
+            asset.is_source = all(identity(other) in with_own_file for other in others)
 
     def source_of(self, asset):
         """The asset the other copies of this one refer to, or None when there is none or several."""
@@ -127,13 +147,17 @@ class AssetLibraryDummy(PropertyGroup):
         """(source asset, copy) pairs: the sources held by a file that have exactly one copy elsewhere.
 
         Blender does not date assets: with several copies, nothing tells which one is the new version.
+        What an export brought along is not a new version, and an export holding such dependencies is not updated:
+        appending the new version would leave two of each in it.
         """
         pairs = []
         for asset in self.by_filepath(filepath):
             if self.source_of(asset) != asset:
                 continue
-            copies = [a for a in self.copies_of(asset) if a.filepath != filepath]
-            if len(copies) == 1:
+            copies = [a for a in self.copies_of(asset) if a.filepath != filepath and not a.is_dependency]
+            if copies and self.how_many_assets_in_filepath(filepath) > 1:
+                Logger.display(f"Not updated, '{asset.name}' was exported with its dependencies: export it again")
+            elif len(copies) == 1:
                 pairs.append((asset, copies[0]))
             elif copies:
                 files = ", ".join(copy.filepath for copy in copies)

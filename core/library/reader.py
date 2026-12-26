@@ -16,8 +16,35 @@ def assets_of_blend_file(filepath):
     The current file is read from memory, including its unsaved changes.
     Raises OSError if the file cannot be read.
     """
+    with _blend_file(filepath) as (_, assets):
+        yield assets
+
+
+@contextmanager
+def assets_and_users_of_blend_file(filepath):
+    """Same as `assets_of_blend_file`, with the users of each data-block of the file, to follow dependencies."""
+    with _blend_file(filepath) as (data, assets):
+        yield assets, data.user_map()
+
+
+def is_used_by(data_block, user, users):
+    """Whether `user` needs `data_block`, directly or not, according to a user map of `bpy.data.user_map`."""
+    to_visit, visited = [data_block], set()
+    while to_visit:
+        for direct_user in users.get(to_visit.pop(), ()):
+            if direct_user == user:
+                return True
+            if direct_user not in visited:
+                visited.add(direct_user)
+                to_visit.append(direct_user)
+    return False
+
+
+@contextmanager
+def _blend_file(filepath):
     if bpy.data.filepath and Path(filepath) == Path(bpy.data.filepath):
-        yield [(name, block) for name, block in iterate_over_containers() if block.asset_data and not block.library]
+        assets = [(name, block) for name, block in iterate_over_containers() if block.asset_data and not block.library]
+        yield bpy.data, assets
         return
     with bpy.data.temp_data() as data:
         with data.libraries.load(str(filepath), assets_only=True) as (source, target):
@@ -25,4 +52,4 @@ def assets_of_blend_file(filepath):
             container_names = [name for name in dir(source) if isinstance(getattr(source, name), list)]
             for name in container_names:
                 setattr(target, name, getattr(source, name))
-        yield [(name, block) for name in container_names for block in getattr(target, name) if block is not None]
+        yield data, [(name, block) for name in container_names for block in getattr(target, name) if block is not None]
